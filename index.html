@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&display=swap" rel="stylesheet" />
   <title>EMR Event Material Report & MEL Calculator</title>
   <style>
     :root {
@@ -581,73 +584,163 @@
       top: 73.5%;
       transform: translate(-50%, -50%);
     }
+    /* =====================================================================
+       TRA CỨU PART NUMBER - phong cách vintage / giấy cổ
+       ===================================================================== */
     #part-number-app {
+      --paper: #f2e7cf; --paper-2: #e9dab8; --card: #fbf4e0;
+      --ink: #3a2a1b; --ink-2: #6e5842; --red: #8f2d22; --gold: #b0883a; --green: #3f5f4f;
+      --serif: "Playfair Display", "Libre Baskerville", Georgia, "Times New Roman", serif;
+      --type: "Special Elite", "Courier Prime", "Courier New", monospace;
+      --mono: "Courier Prime", "Courier New", monospace;
       display: none;
       min-height: 100vh;
-      background: #09061d;
-      color: #fff;
-      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--ink);
+      font-family: var(--mono);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.45), transparent 60%),
+        radial-gradient(ellipse at 50% 100%, rgba(120,80,30,.22), transparent 65%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .35  0 0 0 0 .24  0 0 0 0 .1  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        var(--paper);
+      padding-bottom: 56px;
     }
     #part-number-app.visible { display: block; }
-    .pn-top-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px; background: #171233;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      font-weight: 800; letter-spacing: 0.04em;
-    }
-    .pn-body { padding: 48px 20px; text-align: center; color: #c4b5fd; }
+    #part-number-app * { box-sizing: border-box; }
 
-    /* ===== TRA CỨU PART NUMBER: giao diện catalog ===== */
-    #part-number-app { --pn-red: #e11d48; --pn-line: rgba(255,255,255,0.09); padding-bottom: 96px; background: radial-gradient(1200px 500px at 70% -10%, rgba(124,108,240,0.22), transparent 60%), #09061d; }
-    .pn-top-bar { position: sticky; top: 0; z-index: 20; }
-    .pn-top-bar .pn-title { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .06em; font-size: 14px; }
-    .pn-top-bar .pn-title i { width: 4px; height: 18px; background: var(--pn-red); transform: skewX(-18deg); display: inline-block; }
-    .pn-hero { max-width: 1180px; margin: 0 auto; padding: 38px 20px 8px; }
-    .pn-hero h1 { margin: 0 0 6px; font-size: clamp(30px, 6vw, 56px); line-height: 1.02; font-weight: 900; font-style: italic; letter-spacing: -.01em; }
-    .pn-hero h1 span { color: var(--pn-red); }
-    .pn-hero p { margin: 0 0 20px; color: #a9a3d6; font-size: 14px; }
-    .pn-search { display: flex; max-width: 560px; border: 1px solid rgba(225,29,72,.55); background: rgba(10,8,30,.7); border-radius: 6px; overflow: hidden; }
-    .pn-search input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: #fff; font: 500 15px "Inter","Segoe UI",Arial,sans-serif; padding: 13px 14px; }
-    .pn-search input::placeholder { color: #7f79ad; }
-    .pn-search button { border: 0; background: var(--pn-red); color: #fff; font-weight: 800; padding: 0 20px; cursor: pointer; }
-    .pn-meta { max-width: 1180px; margin: 0 auto; padding: 14px 20px 4px; display: flex; justify-content: space-between; gap: 12px; color: #8f89bf; font-size: 12.5px; }
-    .pn-grid { max-width: 1180px; margin: 0 auto; padding: 8px 20px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
-    .pn-card { position: relative; padding: 0; text-align: left; cursor: pointer; color: #fff; background: linear-gradient(180deg, #17132f, #0f0b24); border: 1px solid var(--pn-line); border-radius: 8px; overflow: hidden; transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; font-family: inherit; }
-    .pn-card:hover, .pn-card:focus-visible { transform: translateY(-4px); border-color: rgba(225,29,72,.7); box-shadow: 0 14px 30px rgba(0,0,0,.45); outline: 0; }
-    .pn-thumb { aspect-ratio: 4/3; background: radial-gradient(circle at 50% 40%, #2a2450, #120e2b); display: flex; align-items: center; justify-content: center; }
-    .pn-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pn-noimg { color: #6e68a0; font-size: 11.5px; text-align: center; padding: 8px; }
-    .pn-tag { position: absolute; top: 0; right: 0; max-width: 88%; background: var(--pn-red); color: #fff; font-weight: 800; font-size: 11px; padding: 4px 9px 4px 12px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .pn-info { padding: 9px 11px 11px; }
-    .pn-info b { display: block; font-size: 13px; line-height: 1.3; font-weight: 700; }
-    .pn-info small { color: #8f89bf; font-size: 11.5px; }
-    .pn-empty { grid-column: 1 / -1; text-align: center; color: #8f89bf; padding: 60px 10px; line-height: 1.7; }
-    .pn-more { display: block; margin: 18px auto 0; padding: 10px 22px; border-radius: 6px; border: 1px solid var(--pn-line); background: rgba(255,255,255,.07); color: #fff; font-weight: 700; cursor: pointer; }
-    .pn-note { max-width: 1180px; margin: 22px auto 0; padding: 0 20px; color: #7f79ad; font-size: 12px; }
-    .pn-groups { position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(14,10,36,.94); border-top: 1px solid var(--pn-line); backdrop-filter: blur(8px); }
-    .pn-groups button { flex: 0 0 auto; min-width: 92px; padding: 9px 14px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: #b9b3e6; font: 700 12.5px "Inter","Segoe UI",Arial,sans-serif; cursor: pointer; }
-    .pn-groups button em { font-style: normal; opacity: .6; margin-left: 5px; font-weight: 600; }
-    .pn-groups button.on { color: #fff; background: rgba(225,29,72,.18); border-color: rgba(225,29,72,.65); }
-    .pn-modal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(4,2,16,.82); backdrop-filter: blur(5px); }
-    .pn-modal.open { display: flex; }
-    .pn-sheet { width: min(980px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 1.35fr 1fr; background: #120e2b; border: 1px solid var(--pn-line); border-radius: 12px; }
-    .pn-bigimg { background: #0b0820; display: flex; align-items: center; justify-content: center; min-height: 260px; }
-    .pn-bigimg img { width: 100%; height: 100%; max-height: 78vh; object-fit: contain; display: block; }
-    .pn-detail { padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 14px; }
-    .pn-detail h2 { margin: 0; font-size: 22px; line-height: 1.2; }
-    .pn-detail dl { margin: 0; display: grid; grid-template-columns: 92px 1fr; gap: 8px 10px; font-size: 14px; }
-    .pn-detail dt { color: #8f89bf; }
-    .pn-detail dd { margin: 0; word-break: break-word; }
-    .pn-pn { font: 800 20px ui-monospace, Menlo, Consolas, monospace; color: #fff; background: rgba(225,29,72,.16); border: 1px solid rgba(225,29,72,.5); padding: 8px 12px; border-radius: 6px; }
-    .pn-actions { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
-    .pn-actions button { padding: 10px 16px; border-radius: 6px; border: 1px solid var(--pn-line); background: rgba(255,255,255,.08); color: #fff; font-weight: 700; cursor: pointer; }
-    .pn-actions .primary { background: var(--pn-red); border-color: var(--pn-red); }
-    .pn-warn { font-size: 11.5px; color: #f5b8c4; line-height: 1.5; }
-    @media (max-width: 720px) {
-      .pn-sheet { grid-template-columns: 1fr; }
-      .pn-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 8px 12px 0; }
-      .pn-hero, .pn-meta, .pn-note { padding-left: 12px; padding-right: 12px; }
+    .pn-top-bar {
+      position: sticky; top: 0; z-index: 20;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+      padding: 13px 20px;
+      background: var(--paper-2);
+      border-bottom: 4px double var(--ink);
+      box-shadow: 0 4px 10px rgba(60,35,10,.18);
     }
+    .pn-title { grid-column: 2; text-align: center; font: 700 clamp(15px, 3.6vw, 22px)/1.1 var(--serif); letter-spacing: .12em; text-transform: uppercase; color: var(--ink); }
+    .pn-title b { color: var(--red); font-weight: 400; margin: 0 .5em; }
+    .pn-home {
+      grid-column: 3; justify-self: end;
+      font: 700 13px var(--type); letter-spacing: .05em; cursor: pointer; color: var(--ink);
+      background: var(--card); border: 2px solid var(--ink); border-radius: 3px; padding: 6px 12px;
+      box-shadow: 2px 2px 0 var(--ink); transition: transform .1s, box-shadow .1s;
+    }
+    .pn-home:hover { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+
+    .pn-wrap { max-width: 1100px; margin: 0 auto; padding: 26px 20px 0; }
+    .pn-trail { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; min-height: 34px; margin-bottom: 14px; }
+    .pn-chip {
+      font: 700 13px var(--type); color: var(--red); background: transparent; cursor: pointer;
+      border: 2px solid var(--red); border-radius: 4px; padding: 5px 11px; letter-spacing: .06em; text-transform: uppercase;
+      transform: rotate(-1.2deg); transition: background .15s, color .15s;
+    }
+    .pn-chip:nth-child(even) { transform: rotate(1deg); }
+    .pn-chip:hover { background: var(--red); color: var(--card); }
+    .pn-sep { color: var(--gold); font-size: 18px; }
+    .pn-reset { margin-left: auto; font: 13px var(--type); color: var(--ink-2); background: none; border: 0; border-bottom: 1px dashed var(--ink-2); cursor: pointer; padding: 2px 0; }
+    .pn-reset:hover { color: var(--red); border-color: var(--red); }
+
+    .pn-step { margin: 0; font: 700 clamp(22px, 4.6vw, 34px)/1.15 var(--serif); font-style: italic; color: var(--ink); }
+    .pn-step small { display: block; font: 13px var(--type); font-style: normal; letter-spacing: .18em; text-transform: uppercase; color: var(--red); margin-bottom: 4px; }
+    .pn-rule { height: 10px; margin: 12px 0 20px; border-top: 1px solid var(--ink); border-bottom: 3px solid var(--ink); position: relative; }
+    .pn-rule::after { content: "\2726"; position: absolute; left: 50%; top: -11px; transform: translateX(-50%); padding: 0 10px; background: var(--paper); color: var(--red); font-size: 15px; line-height: 1; }
+
+    .pn-boxes { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+    .pn-box {
+      position: relative; text-align: left; cursor: pointer; font-family: inherit; color: var(--ink);
+      padding: 22px 18px 18px; min-height: 112px; background: var(--card);
+      border: 2px solid var(--ink); border-radius: 3px;
+      box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--ink-2), 4px 4px 0 var(--ink);
+      transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+    }
+    .pn-box:focus-visible { outline: 0; }
+    .pn-box:active { transform: translate(2px,2px); box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--ink-2), 1px 1px 0 var(--ink); }
+    .pn-box .no { position: absolute; top: 9px; right: 14px; font: 12px var(--type); color: var(--red); letter-spacing: .1em; }
+    .pn-box .nm { display: block; font: 800 clamp(19px, 3vw, 25px)/1.15 var(--serif); text-transform: uppercase; letter-spacing: .04em; word-break: break-word; }
+    .pn-box .ct { display: block; margin-top: 10px; font: 13px var(--type); color: var(--ink-2); }
+    .pn-box.empty { opacity: .6; }
+
+    /* Cấp chọn tàu bay: ảnh máy bay chìm vào nút */
+    .pn-boxes.lvl0, .pn-boxes.lvl1 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+    .pn-box.ac.cat { min-height: 160px; }
+    .pn-box.ac.cat .nm { font-size: clamp(19px, 2.5vw, 24px); max-width: 64%; word-break: normal; overflow-wrap: normal; hyphens: none; }
+    .pn-box.ac.cat .bg img { width: 66%; height: 112%; right: 0; bottom: -4%; opacity: .7;
+      -webkit-mask-image: linear-gradient(to left, #000 42%, transparent 100%); mask-image: linear-gradient(to left, #000 42%, transparent 100%); }
+    .pn-box.ac.cat:hover .bg img { opacity: .95; }
+    .pn-box.ac { min-height: 178px; overflow: hidden; padding-bottom: 20px; }
+    .pn-box.ac .nm { font-size: clamp(26px, 4vw, 34px); position: relative; z-index: 2; }
+    .pn-box.ac .ct, .pn-box.ac .no { position: relative; z-index: 2; }
+    .pn-box.ac .no { position: absolute; }
+    .pn-box .bg { position: absolute; inset: 6px; z-index: 1; pointer-events: none; overflow: hidden; }
+    .pn-box .bg img {
+      position: absolute; right: -4%; bottom: -6%; width: 88%; height: 118%; object-fit: cover; object-position: 50% 45%;
+      filter: sepia(.7) contrast(.92) saturate(.85);
+      mix-blend-mode: multiply; opacity: .62;
+      -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 96%);
+              mask-image: linear-gradient(to left, #000 38%, transparent 96%);
+      transition: opacity .25s ease, transform .35s ease;
+    }
+    .pn-box.ac:hover .bg img { opacity: .9; transform: scale(1.05); }
+
+    /* Rê chuột: ô được chọn nổi lên, các ô còn lại mờ đi */
+    .pn-box { transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .22s ease, filter .22s ease; }
+    @media (hover: hover) {
+      .pn-boxes:hover .pn-box:not(:hover):not(:focus-visible) { opacity: .38; filter: grayscale(.65) blur(.4px); }
+      .pn-box:hover, .pn-box:focus-visible {
+        z-index: 3; transform: translate(-4px,-8px) scale(1.045); background: #fff8e6;
+        box-shadow: inset 0 0 0 5px #fff8e6, inset 0 0 0 6px var(--red), 10px 14px 0 var(--ink), 14px 22px 26px rgba(40,20,5,.35);
+      }
+    }
+
+    .pn-parts-head { margin: 30px 0 14px; font: 700 20px var(--serif); font-style: italic; display: flex; align-items: baseline; gap: 12px; }
+    .pn-parts-head span { font: 13px var(--type); font-style: normal; color: var(--red); letter-spacing: .12em; text-transform: uppercase; }
+    .pn-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px 20px; padding-top: 4px; }
+    .pn-part {
+      position: relative; text-align: left; cursor: pointer; font-family: inherit; color: var(--ink);
+      padding: 12px 12px 14px; background: var(--card); border: 1px solid var(--ink-2);
+      box-shadow: 3px 4px 0 rgba(58,42,27,.55); transition: transform .15s ease, box-shadow .15s ease;
+      transform: rotate(-.7deg);
+    }
+    .pn-part:nth-child(even) { transform: rotate(.8deg); }
+    .pn-part:hover, .pn-part:focus-visible { transform: rotate(0) translateY(-4px); box-shadow: 6px 9px 0 rgba(58,42,27,.55); outline: 0; }
+    .pn-part::before { content: ""; position: absolute; top: -9px; left: 50%; width: 74px; height: 20px; transform: translateX(-50%) rotate(-2deg); background: rgba(190,160,90,.5); border-left: 1px dashed rgba(90,60,20,.4); border-right: 1px dashed rgba(90,60,20,.4); z-index: 2; }
+    .pn-photo { aspect-ratio: 4 / 3; background: #ece0c4; border: 1px solid var(--ink-2); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .pn-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
+    .pn-photo .none { font: 13px var(--type); color: var(--ink-2); text-align: center; padding: 8px; }
+    .pn-part .pn { display: block; margin-top: 11px; font: 700 17px var(--mono); letter-spacing: .02em; word-break: break-all; border-bottom: 1px dotted var(--ink-2); padding-bottom: 5px; }
+    .pn-part .lb { display: block; margin-top: 6px; font: 12.5px var(--type); color: var(--ink-2); }
+
+    .pn-empty { grid-column: 1 / -1; padding: 40px 12px; text-align: center; font: 15px/1.7 var(--type); color: var(--ink-2); border: 2px dashed var(--ink-2); border-radius: 4px; }
+    .pn-foot { margin-top: 34px; text-align: center; font: 12px var(--type); color: var(--ink-2); letter-spacing: .1em; }
+
+    .pn-modal { position: fixed; inset: 0; z-index: 40; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(40,26,12,.78); }
+    .pn-modal.open { display: flex; }
+    .pn-sheet {
+      width: min(980px, 100%); max-height: 100%; overflow: auto; display: grid; grid-template-columns: 1.4fr 1fr;
+      background: var(--paper); color: var(--ink); border: 3px double var(--ink); box-shadow: 8px 8px 0 rgba(0,0,0,.45);
+    }
+    .pn-bigimg { background: #fff; border-right: 3px double var(--ink); display: flex; align-items: center; justify-content: center; min-height: 260px; }
+    .pn-bigimg img { width: 100%; height: 100%; max-height: 78vh; object-fit: contain; display: block; }
+    .pn-bigimg .none { font: 14px var(--type); color: var(--ink-2); padding: 20px; text-align: center; }
+    .pn-detail { padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .pn-dlabel { font: 12px var(--type); letter-spacing: .2em; text-transform: uppercase; color: var(--red); }
+    .pn-dpn { font: 800 clamp(20px, 3vw, 26px) var(--mono); border: 2px solid var(--red); color: var(--red); padding: 8px 12px; transform: rotate(-1deg); word-break: break-all; align-self: flex-start; max-width: 100%; }
+    .pn-detail dl { margin: 0; display: grid; grid-template-columns: 86px 1fr; gap: 8px 10px; font-size: 14.5px; }
+    .pn-detail dt { font-family: var(--type); color: var(--ink-2); }
+    .pn-detail dd { margin: 0; word-break: break-word; }
+    .pn-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+    .pn-actions button { font: 700 13px var(--type); color: var(--ink); background: var(--card); border: 2px solid var(--ink); padding: 8px 14px; cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+    .pn-actions button:hover { transform: translate(1px,1px); box-shadow: 1px 1px 0 var(--ink); }
+    .pn-actions .primary { background: var(--red); color: var(--card); border-color: var(--red); box-shadow: 2px 2px 0 #4b150f; }
+
+    @media (max-width: 720px) {
+      .pn-wrap { padding: 20px 14px 0; }
+      .pn-boxes, .pn-parts { grid-template-columns: repeat(2, 1fr); gap: 14px 12px; }
+      .pn-box { padding: 20px 12px 14px; min-height: 96px; }
+      .pn-sheet { grid-template-columns: 1fr; }
+      .pn-bigimg { border-right: 0; border-bottom: 3px double var(--ink); }
+    }
+    @media (max-width: 720px) { .pn-top-bar { padding: 12px 12px; } .pn-home .hp-t { display: none; } .pn-home { padding: 6px 11px; font-size: 16px; } .pn-title { font-size: 14px; letter-spacing: .08em; white-space: nowrap; } }
+    @media (max-width: 720px) { .pn-boxes.lvl0, .pn-boxes.lvl1 { grid-template-columns: 1fr; } .pn-box.ac { min-height: 150px; } }
+    @media (max-width: 380px) { .pn-boxes, .pn-parts { grid-template-columns: 1fr; } }
 
     /* =====================================================================
        TRANG CHÍNH 1: EMR EVENT MATERIAL REPORT
@@ -863,6 +956,33 @@
     .hidden {
       display: none !important;
     }
+
+    /* Khung xem hình vật tư theo Part number (trang EMR) */
+    .pn-preview {
+      display: none;
+      margin: 20px auto 0;
+      width: min(100%, 380px);
+      aspect-ratio: 4 / 3;
+      border: 1.5px dashed #b7c4dc;
+      border-radius: 12px;
+      background: #f4f7fc;
+      overflow: hidden;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: zoom-in;
+    }
+    .pn-preview.show { display: flex; }
+    .pn-preview img { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+    .pn-preview .pn-preview-empty { color: #7b8aa6; font-size: 13px; text-align: center; padding: 12px; cursor: default; }
+    .pn-preview.noimg { cursor: default; }
+    .pn-preview-cap {
+      position: absolute; left: 0; right: 0; bottom: 0; padding: 6px 10px;
+      background: rgba(15, 30, 60, 0.72); color: #fff; font-size: 12px; font-weight: 600; text-align: center;
+    }
+    #pnZoom { position: fixed; inset: 0; z-index: 9999; display: none; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 20, 0.85); cursor: zoom-out; }
+    #pnZoom.open { display: flex; }
+    #pnZoom img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; }
 
     .actions {
       margin-top: 20px;
@@ -1537,6 +1657,8 @@
           </div>
         </div>
 
+        <div class="pn-preview" id="pnPreview" aria-live="polite"></div>
+
         <div class="actions">
           <button type="button" class="emr-action-btn primary" onclick="exportEntry()">
             <span>&#43;</span>
@@ -1574,30 +1696,26 @@
 
   <!-- TRANG CHÍNH 3: TRA CỨU PART NUMBER -->
   <div id="part-number-app" aria-label="Tra cứu Part number">
-    <div class="pn-top-bar">
-      <span class="pn-title"><i></i>TRA CỨU PART NUMBER</span>
-      <button type="button" id="partBackToHomeBtn" class="mel-home-btn">&#8962; Homepage</button>
-    </div>
-    <section class="pn-hero">
-      <h1>VẬT TƯ BẠN CẦN,<br /><span>TÌM LÀ THẤY.</span></h1>
-      <p>Nhập part number hoặc tên gọi để xem hình thực tế.</p>
-      <form class="pn-search" id="pnSearchForm" autocomplete="off">
-        <input id="pnSearch" type="search" placeholder="Nhập part number hoặc tên vật tư" aria-label="Tìm vật tư" />
-        <button type="submit">Tìm</button>
-      </form>
-    </section>
-    <div class="pn-meta"><span id="pnCount"></span><span id="pnUpdated"></span></div>
-    <div class="pn-grid" id="pnGrid"></div>
-    <p class="pn-note">Hình ảnh chỉ để nhận diện. Luôn đối chiếu IPC/AMM và nhãn vật tư trước khi sử dụng.</p>
-    <nav class="pn-groups" id="pnGroups" aria-label="Nhóm vật tư"></nav>
-    <div class="pn-modal" id="pnModal" role="dialog" aria-modal="true" aria-label="Chi tiết vật tư">
+    <header class="pn-top-bar">
+      <span class="pn-title"><b>&#10022;</b>Tra cứu Part Number<b>&#10022;</b></span>
+      <button type="button" id="partBackToHomeBtn" class="pn-home" aria-label="Homepage">&#8962;<span class="hp-t"> Homepage</span></button>
+    </header>
+    <main class="pn-wrap">
+      <div class="pn-trail" id="pnTrail"></div>
+      <h2 class="pn-step" id="pnStep"></h2>
+      <div class="pn-rule"></div>
+      <div class="pn-boxes" id="pnBoxes"></div>
+      <div id="pnPartsHead"></div>
+      <div class="pn-parts" id="pnParts"></div>
+      <p class="pn-foot" id="pnFoot"></p>
+    </main>
+    <div class="pn-modal" id="pnModal" role="dialog" aria-modal="true" aria-label="Chi tiết Part number">
       <div class="pn-sheet">
         <div class="pn-bigimg" id="pnBigImg"></div>
         <div class="pn-detail">
-          <div class="pn-pn" id="pnDPn"></div>
-          <h2 id="pnDName"></h2>
+          <div class="pn-dlabel">Part number</div>
+          <div class="pn-dpn" id="pnDPn"></div>
           <dl id="pnDList"></dl>
-          <p class="pn-warn">Chỉ để nhận diện. Đối chiếu IPC/AMM trước khi sử dụng.</p>
           <div class="pn-actions">
             <button type="button" class="primary" id="pnCopy">Sao chép P/N</button>
             <button type="button" id="pnPrev">&#8592; Trước</button>
@@ -1746,114 +1864,232 @@
 
   <script>
     /* =====================================================================
-       PHẦN: TRA CỨU PART NUMBER (dữ liệu nạp từ partno/catalog.js)
+       PHẦN: TRA CỨU PART NUMBER
+       Dữ liệu: partno/catalog.js (tạo bởi build.py từ catalog.xlsx)
+       Ảnh: pn_img/<PART NUMBER>.jpg  (ảnh nhỏ tự động: pn_thumb/)
+       Luồng chọn: A/C -> Category -> Item -> Sub-item -> Part number
        ===================================================================== */
     (function initPartCatalog() {
       const $ = (id) => document.getElementById(id);
-      const grid = $("pnGrid"), groupsEl = $("pnGroups"), modal = $("pnModal");
-      const PAGE = 60;
-      let items = [], group = "Tất cả", query = "", shown = PAGE, view = [], cur = -1, loaded = false;
+      const LEVELS = ["tàu bay", "Category", "Item", "Sub-item"];
+      let tree = null, sel = [], loaded = false, updated = "";
+      let shownParts = [], cur = -1;
+      const imgCache = new Map();
 
-      const norm = (t) => String(t || "").toUpperCase().replace(/O/g, "0").replace(/[^A-Z0-9]/g, "");
       const esc = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-      const imgUrl = (it, kind) => "partno/img/" + kind + "/" + encodeURIComponent(it.img) + ".webp?v=" + it.v;
 
+      /* ---------- dữ liệu ---------- */
+      function newNode(name) { return { name, kids: new Map(), parts: [], total: 0 }; }
+
+      function buildTree(rows) {
+        const root = newNode("");
+        rows.forEach((r) => {
+          const path = [];
+          for (const v of [r.ac, r.cat, r.item, r.sub]) { if (!v) break; path.push(v); }
+          let node = root;
+          const chain = [root];
+          path.forEach((name) => {
+            if (!node.kids.has(name)) node.kids.set(name, newNode(name));
+            node = node.kids.get(name);
+            chain.push(node);
+          });
+          if (r.pn) {
+            node.parts.push({ pn: r.pn, note: r.note || "", path });
+            chain.forEach((n) => n.total++);
+          }
+        });
+        return root;
+      }
+
+      function nodeAt(path) {
+        let n = tree;
+        for (const p of path) { n = n && n.kids.get(p); }
+        return n;
+      }
+
+      /* ---------- ảnh: pn_img/<PN>.jpg ---------- */
+      function nameVariants(pn) {
+        const safe = pn.replace(/[\/\\\s]+/g, "-");
+        return [...new Set([pn, safe, pn.toUpperCase(), safe.toUpperCase(), pn.toLowerCase(), safe.toLowerCase()])];
+      }
+      function candidates(pn, dir, exts) {
+        const out = [];
+        exts.forEach((x) => nameVariants(pn).forEach((n) => out.push(dir + "/" + encodeURIComponent(n) + "." + x)));
+        return out;
+      }
+      function probe(list, ok, fail) {
+        let k = 0;
+        const next = () => {
+          if (k >= list.length) { fail(); return; }
+          const im = new Image();
+          im.onload = () => ok(im.src);
+          im.onerror = next;
+          im.src = list[k++];
+        };
+        next();
+      }
+      function loadImage(pn, kind, ok, fail) {
+        const key = kind + "|" + pn;
+        if (imgCache.has(key)) {
+          const v = imgCache.get(key);
+          return v ? ok(v) : fail();
+        }
+        const list = kind === "thumb"
+          ? [...candidates(pn, "pn_thumb", ["jpg"]), ...candidates(pn, "pn_img", ["jpg", "JPG", "jpeg", "png", "webp"])]
+          : [...candidates(pn, "pn_img", ["jpg", "JPG", "jpeg", "png", "webp"]), ...candidates(pn, "pn_thumb", ["jpg"])];
+        probe(list, (src) => { imgCache.set(key, src); ok(src); }, () => { imgCache.set(key, null); fail(); });
+      }
+
+      const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          io.unobserve(e.target);
+          fillThumb(e.target);
+        });
+      }, { rootMargin: "300px" }) : null;
+
+      function fillThumb(el) {
+        const pn = el.dataset.pn;
+        loadImage(pn, "thumb",
+          (src) => { el.innerHTML = '<img alt="' + esc(pn) + '" src="' + src + '" />'; },
+          () => { el.innerHTML = '<span class="none">Chưa có hình</span>'; });
+      }
+
+      /* ---------- hiển thị ---------- */
+      function render() {
+        const node = nodeAt(sel);
+        if (!node) { sel = []; return render(); }
+        const depth = sel.length;
+
+        const trail = $("pnTrail");
+        trail.innerHTML = sel.map((s, i) => (i ? '<span class="pn-sep">&#9656;</span>' : "") + '<button type="button" class="pn-chip" data-up="' + (i + 1) + '">' + esc(s) + "</button>").join("") +
+          (sel.length ? '<button type="button" class="pn-reset" data-up="0">&#8634; Chọn lại từ đầu</button>' : "");
+
+        const boxes = $("pnBoxes");
+        const kids = [...node.kids.values()];
+        const hasKids = kids.length > 0;
+        const label = LEVELS[Math.min(depth, LEVELS.length - 1)];
+        const stepEl = $("pnStep");
+        if (hasKids) stepEl.textContent = "Chọn " + label;
+        else stepEl.textContent = sel[sel.length - 1] || "Catalog";
+
+        boxes.style.display = hasKids ? "" : "none";
+        boxes.classList.toggle("lvl0", depth === 0);
+        boxes.classList.toggle("lvl1", depth === 1);
+        boxes.innerHTML = kids.map((k, i) => {
+          const sub = k.kids.size ? k.kids.size + " mục con · " + k.total + " P/N" : k.total + " P/N";
+          return '<button type="button" class="pn-box' + (depth === 0 ? " ac" : depth === 1 ? " ac cat" : "") + (k.total || k.kids.size ? "" : " empty") + '" data-k="' + esc(k.name) + '"><span class="no">No.' + String(i + 1).padStart(2, "0") + '</span><span class="nm">' + esc(k.name) + '</span><span class="ct">' + sub + "</span></button>";
+        }).join("");
+
+        /* Ảnh chìm trong nút: tàu bay -> ac_img/<A/C>.jpg ; Category -> category_img/<A/C>-<CATEGORY>.jpg */
+        if (depth <= 1) {
+          boxes.querySelectorAll(".pn-box.ac").forEach((b) => {
+            const name = b.dataset.k;
+            const list = depth === 0
+              ? candidates(name, "ac_img", ["jpg", "png", "webp"])
+              : candidates(sel[0] + "-" + name, "category_img", ["jpg", "png", "webp"]);
+            probe(list, (src) => {
+              const bg = document.createElement("span");
+              bg.className = "bg";
+              bg.innerHTML = '<img alt="" src="' + src + '" />';
+              b.insertBefore(bg, b.firstChild);
+            }, () => {});
+          });
+        }
+
+        shownParts = node.parts;
+        const head = $("pnPartsHead"), parts = $("pnParts");
+        if (shownParts.length) {
+          head.innerHTML = '<div class="pn-parts-head">Part number<span>' + shownParts.length + " mục</span></div>";
+          parts.innerHTML = shownParts.map((p, i) =>
+            '<button type="button" class="pn-part" data-i="' + i + '"><div class="pn-photo" data-pn="' + esc(p.pn) + '"><span class="none">Đang tải…</span></div><span class="pn"></span><span class="lb">' + esc(sel[sel.length - 1] || "") + "</span></button>").join("");
+          parts.querySelectorAll(".pn-part").forEach((b, i) => { b.querySelector(".pn").textContent = shownParts[i].pn; });
+          parts.querySelectorAll(".pn-photo").forEach((el) => (io ? io.observe(el) : fillThumb(el)));
+        } else {
+          head.innerHTML = "";
+          parts.innerHTML = hasKids ? "" : '<div class="pn-empty">Chưa có Part number cho mục này.<br/>Bổ sung vào catalog.xlsx rồi chạy build.py.</div>';
+        }
+        if (!tree.kids.size) {
+          boxes.style.display = "none";
+          parts.innerHTML = '<div class="pn-empty">Catalog chưa có dữ liệu.<br/>Điền catalog.xlsx rồi chạy build.py.</div>';
+        }
+        $("pnFoot").textContent = updated ? "— Cập nhật " + updated + " —" : "";
+      }
+
+      function go(path) {
+        sel = path;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      /* ---------- cửa sổ chi tiết ---------- */
+      function open(i) {
+        cur = i;
+        const p = shownParts[i];
+        if (!p) return;
+        $("pnBigImg").innerHTML = '<span class="none">Đang tải ảnh…</span>';
+        loadImage(p.pn, "full",
+          (src) => { if (shownParts[cur] === p) $("pnBigImg").innerHTML = '<img alt="' + esc(p.pn) + '" src="' + src + '" />'; },
+          () => { if (shownParts[cur] === p) $("pnBigImg").innerHTML = '<span class="none">Chưa có hình cho P/N này</span>'; });
+        $("pnDPn").textContent = p.pn;
+        const rows = [["A/C", p.path[0]], ["Category", p.path[1]], ["Item", p.path[2]], ["Sub-item", p.path[3]], ["Ghi chú", p.note]].filter((r) => r[1]);
+        $("pnDList").innerHTML = rows.map((r) => "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>").join("");
+        $("pnModal").classList.add("open");
+      }
+      const close = () => $("pnModal").classList.remove("open");
+      const step = (d) => { if (shownParts.length) open((cur + d + shownParts.length) % shownParts.length); };
+
+      /* ---------- sự kiện ---------- */
+      $("pnBoxes").addEventListener("click", (e) => {
+        const b = e.target.closest(".pn-box");
+        if (b) go([...sel, b.dataset.k]);
+      });
+      $("pnTrail").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-up]");
+        if (b) go(sel.slice(0, +b.dataset.up));
+      });
+      $("pnParts").addEventListener("click", (e) => {
+        const c = e.target.closest(".pn-part");
+        if (c) open(+c.dataset.i);
+      });
+      $("pnClose").addEventListener("click", close);
+      $("pnPrev").addEventListener("click", () => step(-1));
+      $("pnNext").addEventListener("click", () => step(1));
+      $("pnModal").addEventListener("click", (e) => { if (e.target === $("pnModal")) close(); });
+      $("pnCopy").addEventListener("click", async () => {
+        const t = shownParts[cur] && shownParts[cur].pn, b = $("pnCopy");
+        try { await navigator.clipboard.writeText(t); b.textContent = "Đã sao chép"; }
+        catch (_) { b.textContent = "Chép thủ công: " + t; }
+        setTimeout(() => (b.textContent = "Sao chép P/N"), 1600);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (!$("pnModal").classList.contains("open")) return;
+        if (e.key === "Escape") close();
+        else if (e.key === "ArrowLeft") step(-1);
+        else if (e.key === "ArrowRight") step(1);
+      });
+
+      /* ---------- nạp dữ liệu khi vào trang ---------- */
       function load() {
         if (loaded) return;
         loaded = true;
         const sc = document.createElement("script");
         sc.src = "partno/catalog.js?t=" + Date.now();
         sc.onload = () => {
-          const d = window.PART_CATALOG || { items: [] };
-          items = d.items.map((it) => ({ ...it, key: norm(it.pn + " " + it.ref + " " + it.name), keyName: norm(it.name) }));
-          $("pnUpdated").textContent = d.updated ? "Cập nhật: " + d.updated : "";
-          render(true);
+          const d = window.PART_CATALOG || { rows: [] };
+          updated = d.updated || "";
+          tree = buildTree(d.rows || []);
+          sel = [];
+          render();
         };
         sc.onerror = () => {
           loaded = false;
-          grid.innerHTML = '<div class="pn-empty">Không tải được dữ liệu catalog.<br/>Kiểm tra thư mục <b>partno</b> đã được tải lên cùng index.html chưa.</div>';
+          $("pnStep").textContent = "Không tải được dữ liệu";
+          $("pnBoxes").style.display = "none";
+          $("pnParts").innerHTML = '<div class="pn-empty">Không tải được partno/catalog.js.<br/>Kiểm tra thư mục <b>partno</b> đã được tải lên cùng index.html chưa.</div>';
         };
         document.head.appendChild(sc);
       }
-
-      function renderGroups() {
-        const counts = new Map();
-        items.forEach((it) => counts.set(it.group, (counts.get(it.group) || 0) + 1));
-        const btn = (name, n) => '<button type="button" data-g="' + esc(name) + '" class="' + (name === group ? "on" : "") + '">' + esc(name) + "<em>" + n + "</em></button>";
-        groupsEl.innerHTML = btn("Tất cả", items.length) + [...counts].map(([g, n]) => btn(g, n)).join("");
-      }
-
-      function filter() {
-        const q = norm(query);
-        view = items.filter((it) => (group === "Tất cả" || it.group === group) && (!q || it.key.includes(q)));
-      }
-
-      function card(it, i) {
-        const media = it.img
-          ? '<img loading="lazy" decoding="async" alt="' + esc(it.pn) + '" src="' + imgUrl(it, "thumb") + '" />'
-          : '<span class="pn-noimg">Chưa có hình</span>';
-        return '<button type="button" class="pn-card" data-i="' + i + '"><span class="pn-tag">' + esc(it.pn) + '</span><div class="pn-thumb">' + media + '</div><div class="pn-info"><b>' + esc(it.name || it.pn) + "</b><small>" + esc(it.group) + "</small></div></button>";
-      }
-
-      function render(resetGroups) {
-        if (resetGroups) renderGroups();
-        filter();
-        $("pnCount").textContent = view.length + " / " + items.length + " vật tư";
-        if (!items.length) {
-          grid.innerHTML = '<div class="pn-empty">Catalog chưa có vật tư nào.<br/>Điền catalog.xlsx rồi chạy build.py.</div>';
-          return;
-        }
-        if (!view.length) {
-          grid.innerHTML = '<div class="pn-empty">Không tìm thấy vật tư phù hợp.<br/>Thử gõ một phần của part number.</div>';
-          return;
-        }
-        grid.innerHTML = view.slice(0, shown).map(card).join("") +
-          (view.length > shown ? '<button type="button" class="pn-more" id="pnMore" style="grid-column:1/-1">Xem thêm (' + (view.length - shown) + ")</button>" : "");
-      }
-
-      function open(i) {
-        cur = i;
-        const it = view[i];
-        if (!it) return;
-        $("pnBigImg").innerHTML = it.img ? '<img alt="' + esc(it.pn) + '" src="' + imgUrl(it, "full") + '" />' : '<span class="pn-noimg">Chưa có hình</span>';
-        $("pnDPn").textContent = it.pn;
-        $("pnDName").textContent = it.name || it.pn;
-        const rows = [["REF P/N", it.ref], ["Nhóm", it.group], ["Ghi chú", it.note]].filter((r) => r[1]);
-        $("pnDList").innerHTML = rows.map((r) => "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>").join("");
-        modal.classList.add("open");
-      }
-      function close() { modal.classList.remove("open"); }
-      function step(d) { if (view.length) open((cur + d + view.length) % view.length); }
-
-      grid.addEventListener("click", (e) => {
-        if (e.target.closest("#pnMore")) { shown += PAGE; render(); return; }
-        const c = e.target.closest(".pn-card");
-        if (c) open(+c.dataset.i);
-      });
-      groupsEl.addEventListener("click", (e) => {
-        const b = e.target.closest("button[data-g]");
-        if (!b) return;
-        group = b.dataset.g; shown = PAGE; render(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-      $("pnSearch").addEventListener("input", (e) => { query = e.target.value; shown = PAGE; render(); });
-      $("pnSearchForm").addEventListener("submit", (e) => { e.preventDefault(); $("pnSearch").blur(); });
-      $("pnClose").addEventListener("click", close);
-      $("pnPrev").addEventListener("click", () => step(-1));
-      $("pnNext").addEventListener("click", () => step(1));
-      modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
-      $("pnCopy").addEventListener("click", async () => {
-        const t = view[cur] && view[cur].pn, b = $("pnCopy");
-        try { await navigator.clipboard.writeText(t); b.textContent = "Đã sao chép"; }
-        catch (_) { b.textContent = "Chép thủ công: " + t; }
-        setTimeout(() => (b.textContent = "Sao chép P/N"), 1600);
-      });
-      document.addEventListener("keydown", (e) => {
-        if (!modal.classList.contains("open")) return;
-        if (e.key === "Escape") close();
-        else if (e.key === "ArrowLeft") step(-1);
-        else if (e.key === "ArrowRight") step(1);
-      });
       $("enterPartBtn").addEventListener("click", load);
     })();
 
@@ -2560,6 +2796,7 @@
       { "type": "Hóa chất", "refPn": "06CMD9", "pn": "RTV103", "desc": "SEALANT", "pickslip": "441358", "snBatch": "25NWFA066", "exp": "19/12/2027" },
       { "type": "Hóa chất", "refPn": "06CMD9", "pn": "RTV732", "desc": "SEALANT", "pickslip": "448713", "snBatch": "H050PAG077", "exp": "04/03/2028" },
       { "type": "Hóa chất", "refPn": "04JMD9", "pn": "346-57-7708-7-278", "desc": "TOP COAT POLYURETHANE", "pickslip": "431333", "snBatch": "0203", "exp": "31/03/2028" },
+      { "type": "Hóa chất", "refPn": "04SAB2", "pn": "21069400K045M", "desc": "FINISH F69-RED", "pickslip": "436287", "snBatch": "2926236023", "exp": "28/09/2027" },
       { "type": "Hóa chất", "refPn": "06LCG9", "pn": "CA1000-6-0Z", "desc": "NON HARDENING", "pickslip": "445935", "snBatch": "71170236-09050066", "exp": "30/09/2027" },
       { "type": "Hóa chất", "refPn": "06BQD1", "pn": "FL00RSIL2-8.15", "desc": "SILICONE SEALANT", "pickslip": "448859", "snBatch": "61558771", "exp": "31/07/2027" },
       { "type": "Hóa chất", "refPn": "05NCA2", "pn": "KB49-485", "desc": "ADHESIVE TRANSFER TAPE", "pickslip": "448498", "snBatch": "OFBU254524", "exp": "09/01/2027" },
@@ -2581,15 +2818,21 @@
       { "type": "Hóa chất", "refPn": "", "pn": "H0NEY-BEE-60", "desc": "CLEANER", "pickslip": "448448", "snBatch": "26C07MEG", "exp": "03/03/2028" },
       { "type": "Tool", "refPn": "", "pn": "QD1R50", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "QD1R50A", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
+      { "type": "Tool", "refPn": "", "pn": "508668-201", "desc": "V23 SYSTEM DIAGNOSTIC", "pickslip": "", "snBatch": "", "exp": null },
+      { "type": "Tool", "refPn": "", "pn": "508987-401", "desc": "SYSTEM DIAGNOSTIC TOOL", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "QD1R200", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "QD1R200A", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "T060040-VAE", "desc": "ASSEMBLY TOOL", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "SPL-14424", "pn": "ST1876EA-1", "desc": "STANDARD TOOL", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "HI98509", "desc": "THERMOMETER", "pickslip": "", "snBatch": "", "exp": null },
+      { "type": "Tool", "refPn": "", "pn": "FLUKE52-2", "desc": "THERMOMETER", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "DIW-15", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "DS-682", "desc": "DIGITAL SCALE", "pickslip": "", "snBatch": "", "exp": null },
-      { "type": "Tool", "refPn": "", "pn": "BEST-30B", "desc": "DIGITAL SCALE", "pickslip": "", "snBatch": "", "exp": null },
-      { "type": "Tool", "refPn": "SPL-1946", "pn": "A38007-9", "desc": "PLUG -VACUUM WASTE SYSTEM", "pickslip": "", "snBatch": "", "exp": null }
+      { "type": "Tool", "refPn": "SPL-1946", "pn": "A38007-9", "desc": "PLUG -VACUUM WASTE SYSTEM", "pickslip": "", "snBatch": "", "exp": "N/A" },
+      { "type": "Tool", "refPn": "", "pn": "98A25207503000", "desc": "PULLEY ASSEMBLY - SEALING CORD", "pickslip": "", "snBatch": "", "exp": "N/A" },
+      { "type": "Tool", "refPn": "SPL-14067", "pn": "K56003-1", "desc": "REMOVAL SHIM, PASSENGER WINDOW", "pickslip": "", "snBatch": "", "exp": "N/A" },
+      { "type": "Tool", "refPn": "", "pn": "STD-13877", "desc": "VACUUM CLEANER", "pickslip": "", "snBatch": "", "exp": "N/A" },
+      { "type": "Tool", "refPn": "", "pn": "TH05-T", "desc": "THERMOMETER", "pickslip": "", "snBatch": "", "exp": null },
     ];
 
     const MONTHS_MAP = {
@@ -2702,12 +2945,29 @@
       return { ok: true, value: formattedValue };
     }
 
+    /* Tool không có hạn dùng: trong EMR_DATA ghi "exp": "N/A" */
+    function isNoExpTool(pn) {
+      const p = String(pn || "").trim();
+      if (!p) return false;
+      return EMR_DATA.some(
+        (x) => x.type.toLowerCase() === "tool" && x.pn === p && String(x.exp || "").trim().toUpperCase() === "N/A"
+      );
+    }
+
+    function syncExpVisibility() {
+      const isTool = document.getElementById("typeSelect").value === "Tool";
+      const noExp = isTool && isNoExpTool(document.getElementById("pnSelect").value);
+      document.getElementById("expWrapper").classList.toggle("hidden", !isTool || noExp);
+      if (noExp) document.getElementById("expInput").value = "";
+    }
+
     function updateFieldsByType() {
       const typeVal = document.getElementById("typeSelect").value;
       const isTool = typeVal === "Tool";
 
       document.getElementById("toolSnWrapper").classList.toggle("hidden", !isTool);
       document.getElementById("expWrapper").classList.toggle("hidden", !isTool);
+      if (isTool) syncExpVisibility();
 
       document.getElementById("pickslipWrapper").classList.add("hidden");
       document.getElementById("serialBatchWrapper").classList.add("hidden");
@@ -2730,10 +2990,8 @@
         (x) => !typeVal || x.type.toLowerCase() === typeVal.toLowerCase()
       );
       if (refVal === "__NONE__") {
-        if (typeVal === "Hóa chất") {
-          return items;
-        }
-        items = items.filter((x) => !x.refPn);
+        // Chọn "Không có PN tham chiếu": hiển thị tất cả Part number của loại đang chọn
+        return items;
       } else if (refVal) {
         items = items.filter((x) => x.refPn === refVal);
       }
@@ -2756,7 +3014,84 @@
         sortedEntries
           .map(([pn, desc]) => `<option value="${esc(pn)}" data-desc="${esc(desc)}">${esc(pn)}</option>`)
           .join("");
+      if (typeof updatePnPreview === "function") updatePnPreview();
+      if (typeof syncExpVisibility === "function") syncExpVisibility();
     }
+
+    /* Hình vật tư: emr_img/<P/N viết hoa, ký tự lạ đổi thành ->.webp */
+    function emrImgSlug(pn) {
+      return String(pn || "").trim().toUpperCase().replace(/[^A-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
+    }
+
+    function updatePnPreview() {
+      const box = document.getElementById("pnPreview");
+      const pn = document.getElementById("pnSelect").value.trim();
+      if (!pn) {
+        box.className = "pn-preview";
+        box.innerHTML = "";
+        return;
+      }
+      const base = emrImgSlug(pn);
+      const names = [...new Set([base, base.toLowerCase()])];
+      const exts = ["webp", "jpg", "jpeg", "png"];
+      const candidates = [];
+      names.forEach((n) => exts.forEach((x) => candidates.push("emr_img/" + encodeURIComponent(n) + "." + x)));
+      box.className = "pn-preview show";
+      box.innerHTML = "";
+      let k = 0;
+      const tryNext = () => {
+        if (document.getElementById("pnSelect").value.trim() !== pn) return;
+        if (k >= candidates.length) {
+          box.className = "pn-preview show noimg";
+          box.innerHTML = '<div class="pn-preview-empty">Chưa có hình cho P/N<br><b></b></div>';
+          box.querySelector("b").textContent = pn;
+          return;
+        }
+        const img = new Image();
+        img.alt = pn;
+        img.decoding = "async";
+        img.onload = () => {
+          if (document.getElementById("pnSelect").value.trim() !== pn) return;
+          box.innerHTML = "";
+          box.appendChild(img);
+          const cap = document.createElement("div");
+          cap.className = "pn-preview-cap";
+          cap.textContent = pn;
+          box.appendChild(cap);
+        };
+        img.onerror = tryNext;
+        img.src = candidates[k++];
+      };
+      tryNext();
+    }
+
+    function openPnZoom() {
+      const img = document.querySelector("#pnPreview img");
+      if (!img) return;
+      let z = document.getElementById("pnZoom");
+      if (!z) {
+        z = document.createElement("div");
+        z.id = "pnZoom";
+        z.addEventListener("click", () => z.classList.remove("open"));
+        document.body.appendChild(z);
+      }
+      z.innerHTML = "";
+      const big = new Image();
+      big.src = img.src;
+      big.alt = img.alt;
+      z.appendChild(big);
+      z.classList.add("open");
+    }
+
+    document.getElementById("pnSelect").addEventListener("change", updatePnPreview);
+    document.getElementById("pnSelect").addEventListener("change", syncExpVisibility);
+    document.getElementById("pnPreview").addEventListener("click", openPnZoom);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        const z = document.getElementById("pnZoom");
+        if (z) z.classList.remove("open");
+      }
+    });
 
     function onTypeChange() {
       updateFieldsByType();
@@ -2868,7 +3203,7 @@
           return;
         }
 
-        const expCheck = parseAndValidateExp(rawExp);
+        const expCheck = isNoExpTool(pnVal) ? { ok: true, value: "N/A" } : parseAndValidateExp(rawExp);
         if (!expCheck.ok) {
           setStatus(expCheck.error, true);
           return;
