@@ -90,6 +90,14 @@ window.PART_CATALOG={
    "note": ""
   },
   {
+   "ac": "",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "MR-10022N",
+   "note": ""
+  },
+  {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "FIRST AID KIT",
@@ -367,6 +375,54 @@ window.PART_CATALOG={
    "item": "FIRE CONTAINMENT",
    "sub": "GLOVE",
    "pn": "FP-GLOVE-BMW",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "ASSY",
+   "pn": "9300A-1001-TS0",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "BATTERY",
+   "pn": "9147-201-TS0",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "PAD",
+   "pn": "9131-001",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "ESCAPE REEL",
+   "sub": "",
+   "pn": "379103D-35",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PROTECTIVE GLOVES",
+   "sub": "",
+   "pn": "FKK8-35L",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
    "note": ""
   },
   {
