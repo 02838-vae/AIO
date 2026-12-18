@@ -657,14 +657,15 @@
     .pn-box .nm { display: block; font: 800 clamp(19px, 3vw, 25px)/1.15 var(--serif); text-transform: uppercase; letter-spacing: .04em; word-break: break-word; }
     .pn-box .ct { display: block; margin-top: 10px; font: 13px var(--type); color: var(--ink-2); }
     .pn-box.empty { opacity: .6; }
+    .pn-box.ac.empty { opacity: 1; }
 
     /* Cấp chọn tàu bay: ảnh máy bay chìm vào nút */
     .pn-boxes.lvl0, .pn-boxes.lvl1 { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
     .pn-box.ac.cat { min-height: 160px; }
     .pn-box.ac.cat .nm { font-size: clamp(19px, 2.5vw, 24px); max-width: 64%; word-break: normal; overflow-wrap: normal; hyphens: none; }
-    .pn-box.ac.cat .bg img { width: 66%; height: 112%; right: 0; bottom: -4%; opacity: .7;
+    .pn-box.ac.cat .bg img { width: 66%; height: 112%; right: 0; bottom: -4%; opacity: .95;
       -webkit-mask-image: linear-gradient(to left, #000 42%, transparent 100%); mask-image: linear-gradient(to left, #000 42%, transparent 100%); }
-    .pn-box.ac.cat:hover .bg img { opacity: .95; }
+    .pn-box.ac.cat:hover .bg img { opacity: 1; }
     .pn-box.ac { min-height: 178px; overflow: hidden; padding-bottom: 20px; }
     .pn-box.ac .nm { font-size: clamp(26px, 4vw, 34px); position: relative; z-index: 2; }
     .pn-box.ac .ct, .pn-box.ac .no { position: relative; z-index: 2; }
@@ -672,13 +673,13 @@
     .pn-box .bg { position: absolute; inset: 6px; z-index: 1; pointer-events: none; overflow: hidden; }
     .pn-box .bg img {
       position: absolute; right: -4%; bottom: -6%; width: 88%; height: 118%; object-fit: cover; object-position: 50% 45%;
-      filter: sepia(.7) contrast(.92) saturate(.85);
-      mix-blend-mode: multiply; opacity: .62;
+      filter: saturate(1.08) contrast(1.02);
+      opacity: .95;
       -webkit-mask-image: linear-gradient(to left, #000 38%, transparent 96%);
               mask-image: linear-gradient(to left, #000 38%, transparent 96%);
       transition: opacity .25s ease, transform .35s ease;
     }
-    .pn-box.ac:hover .bg img { opacity: .9; transform: scale(1.05); }
+    .pn-box.ac:hover .bg img { opacity: 1; transform: scale(1.05); }
 
     /* Rê chuột: ô được chọn nổi lên, các ô còn lại mờ đi */
     .pn-box { transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .22s ease, filter .22s ease; }
