@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "18/12/2026 16:16",
+ "updated": "18/12/2026 16:58",
  "rows": [
   {
    "ac": "B787",
@@ -45,7 +45,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
-   "sub": "",
+   "sub": "HALON EXTINGUISHER",
    "pn": "898052",
    "note": ""
   },
@@ -53,7 +53,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
-   "sub": "",
+   "sub": "HALON EXTINGUISHER",
    "pn": "476288",
    "note": ""
   },
@@ -125,55 +125,55 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "FLASHLIGHT",
-   "sub": "",
+   "sub": "ASSY",
    "pn": "P2-07-0020-002",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "FLASHLIGHT BATTERY",
-   "sub": "",
+   "item": "FLASHLIGHT",
+   "sub": "FLASHLIGHT BATTERY",
    "pn": "P2-07-0021-002",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "FLASHLIGHT TAMPER SHIELD",
-   "sub": "",
+   "item": "FLASHLIGHT",
+   "sub": "FLASHLIGHT TAMPER SHIELD",
    "pn": "A1-26-0086-002",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "CREW LIFEVEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "CREW LIFEVEST",
    "pn": "P01202-101C",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "CREW LIFEVEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "CREW LIFEVEST",
    "pn": "P0723-103WC",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "CREW LIFEVEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "CREW LIFEVEST",
    "pn": "66601-501",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "CREW LIFEVEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "CREW LIFEVEST",
    "pn": "66601-513",
    "note": ""
   },
@@ -188,48 +188,48 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "1055-2-021-8110",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "1027-2-011-8011",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "2010-5-011-2256",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "1028-2-021-8003",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "502761-413-2824",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT SEAT BELT",
-   "sub": "",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
    "pn": "1069-2-011-8110",
    "note": ""
   },
@@ -252,8 +252,8 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "WATER FIRE EXTINGUISHER",
-   "sub": "",
+   "item": "PORTABLE FILE EXTINGUISHER",
+   "sub": "WATER EXTINGUISHER",
    "pn": "892480",
    "note": ""
   },
@@ -268,81 +268,121 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "INFANT LIFE VEST",
    "pn": "P0640-101",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "INFANT LIFE VEST",
    "pn": "P0640-103",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "INFANT LIFE VEST",
    "pn": "216200-0",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "INFANT LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "INFANT LIFE VEST",
    "pn": "216203-0",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "P01202-101",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "P0723E105P",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "P0723-103W",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "P0723E-103W",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "66601-113",
    "note": ""
   },
   {
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "SPARE LIFE VEST",
-   "sub": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX LIFE VEST",
    "pn": "66601-101",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "EXTENSION SEAT BELT",
+   "pn": "1069-1-011-8022",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRE CONTAINMENT",
+   "sub": "BAG",
+   "pn": "FP-CON-LG-HD",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRE CONTAINMENT",
+   "sub": "GLOVE",
+   "pn": "FP-GLOVE-BMW",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
    "note": ""
   },
   {
