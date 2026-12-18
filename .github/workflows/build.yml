@@ -8,10 +8,13 @@ on:
     branches:
       - main
     paths:
+      - 'index.html'
+      - 'build.py'
       - 'catalog.xlsx'
+      - 'ac_img/**'
+      - 'category_img/**'
       - 'pn_img/**'
       - 'anh_emr/**'
-      - 'build.py'
       - '.github/workflows/build.yml'
 
 permissions:
