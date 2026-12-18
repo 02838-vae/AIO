@@ -904,8 +904,17 @@
 
     .grid-form {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(6, 1fr);
       gap: 16px 18px;
+    }
+    .grid-form > .field-group { grid-column: span 2; min-width: 0; }
+    .grid-form > #toolSnWrapper, .grid-form > #expWrapper { grid-column: span 3; }
+    .grid-form:has(#expWrapper.hidden) > #toolSnWrapper { grid-column: span 6; }
+    .grid-form input:disabled { background: #eef1f6; color: #94a3b8; cursor: not-allowed; }
+    @media (max-width: 720px) {
+      .grid-form { grid-template-columns: 1fr; }
+      .grid-form > .field-group, .grid-form > #toolSnWrapper, .grid-form > #expWrapper,
+      .grid-form:has(#expWrapper.hidden) > #toolSnWrapper { grid-column: auto; }
     }
 
     .field-group {
@@ -993,6 +1002,10 @@
     .emrf-empty { padding: 36px 16px; text-align: center; color: #64748b; font-size: 14px; background: #fff; }
     .emrf-page { width: 1122px; min-height: 790px; padding: 11px; box-sizing: border-box; background: #fff; color: #000; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; font-weight: 400; }
     .emrf-frame { border: 3px solid #000; min-height: 766px; box-sizing: border-box; }
+    .emrf-page.compact { min-height: 0; }
+    .emrf-page.compact .emrf-frame { min-height: 0; }
+    .emrf-page.compact .emrf-body { padding-bottom: 14px; }
+    .emrf-page.compact .emrf-gap { height: 36px; }
     .emrf-head { display: flex; border-bottom: 3px solid #000; height: 70px; }
     .emrf-logo { width: 128px; display: flex; align-items: center; justify-content: center; border-right: 2px solid #000; }
     .emrf-logo img { width: 112px; height: auto; display: block; }
@@ -1670,9 +1683,9 @@
             </select>
           </div>
 
-          <div id="jobNoWrapper" class="field-group hidden">
-            <label class="emr-label" for="jobNoInput" id="jobNoLabel">Số Task</label>
-            <input type="text" id="jobNoInput" placeholder="Nhập số Task" autocomplete="off" />
+          <div id="jobNoWrapper" class="field-group">
+            <label class="emr-label" for="jobNoInput" id="jobNoLabel">Số Task / WO</label>
+            <input type="text" id="jobNoInput" placeholder="Chọn Task / Workorder trước" autocomplete="off" disabled />
           </div>
 
           <div class="field-group">
@@ -3472,16 +3485,18 @@
     /* ---------------- Mã VAE + Task / Workorder ---------------- */
     function onJobTypeChange() {
       const mode = document.getElementById("jobTypeSelect").value;
-      const wrap = document.getElementById("jobNoWrapper");
       const label = document.getElementById("jobNoLabel");
       const input = document.getElementById("jobNoInput");
-      wrap.classList.toggle("hidden", !mode);
+      input.disabled = !mode;
       if (mode === "Task") {
         label.textContent = "Số Task";
         input.placeholder = "Nhập số Task";
       } else if (mode === "Workorder") {
         label.textContent = "Số WO";
         input.placeholder = "Nhập số WO";
+      } else {
+        label.textContent = "Số Task / WO";
+        input.placeholder = "Chọn Task / Workorder trước";
       }
       input.value = "";
     }
@@ -3513,7 +3528,7 @@
       return Number.isFinite(n) ? n.toFixed(1) : String(q ?? "");
     }
 
-    function buildEmrFormHtml() {
+    function buildEmrFormHtml(compact) {
       const h = lastJobHeader;
       const st = emrStamp();
       const isTask = h.mode === "Task";
@@ -3523,7 +3538,7 @@
         : "Part Request for Workorder " + h.num;
 
       let shade = false, prevKey = null;
-      const chemRows = chemEntries.map((e) => {
+      const chemRows = !chemEntries.length ? '<tr><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td></tr>' : chemEntries.map((e) => {
         const key = e.pn + "|" + e.pickslip;
         if (prevKey !== null && key !== prevKey) shade = !shade;
         prevKey = key;
@@ -3535,9 +3550,10 @@
 
       const toolRowsArr = toolEntries.map((e) =>
         `<tr><td>${escUpper(e.desc)}</td><td>${escUpper(e.pn)}</td><td>${escUpper(e.sn)}</td><td>${escUpper(e.exp)}</td></tr>`);
-      while (toolRowsArr.length < 4) toolRowsArr.push("<tr><td></td><td></td><td></td><td></td></tr>");
+      if (!toolRowsArr.length) toolRowsArr.push("<tr><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td></tr>");
+      else while (toolRowsArr.length < 4) toolRowsArr.push("<tr><td></td><td></td><td></td><td></td></tr>");
 
-      return `<div class="emrf-page"><div class="emrf-frame">
+      return `<div class="emrf-page${compact ? " compact" : ""}"><div class="emrf-frame">
         <div class="emrf-head">
           <div class="emrf-logo"><img alt="VAECO" src="${EMR_LOGO_SRC}"></div>
           <div class="emrf-title">EVENT MATERIAL &amp; TOOLS REPORT</div>
@@ -3663,11 +3679,11 @@
       const h2c = await loadHtml2canvas();
       const holder = document.createElement("div");
       holder.style.cssText = "position:fixed;left:-10000px;top:0;width:1122px;background:#fff;";
-      holder.innerHTML = buildEmrFormHtml();
+      holder.innerHTML = buildEmrFormHtml(true);
       document.body.appendChild(holder);
       try {
         if (document.fonts && document.fonts.ready) await document.fonts.ready;
-        const canvas = await h2c(holder.firstElementChild, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
+        const canvas = await h2c(holder.firstElementChild, { scale: 1, backgroundColor: "#ffffff", useCORS: true, logging: false });
         return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("blob"))), "image/png"));
       } finally {
         document.body.removeChild(holder);
