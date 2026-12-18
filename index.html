@@ -1745,28 +1745,7 @@
         <div class="status" id="statusMsg"></div>
       </section>
 
-      <section class="card">
-        <div class="section-heading">
-          <div class="section-title-group">
-            <span class="section-dot"></span>
-            <h2 class="section-title">Bảng Kết quả</h2>
-          </div>
-          <div class="actions output-actions">
-            <button type="button" class="emr-action-btn primary" onclick="copyPreviewArea()">
-              <span>&#128203;</span>
-              <span>Copy</span>
-            </button>
-            <button type="button" class="emr-action-btn danger-soft" onclick="resetAll()">
-              <span>&#128465;</span>
-              <span>Xóa</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="preview-wrapper">
-          <div id="outputPreview" class="preview-block"></div>
-        </div>
-      </section>
+      <div id="outputPreview" style="display:none" aria-hidden="true"></div>
 
       <section class="card" id="emrFormCard">
         <div class="section-heading">
@@ -1786,6 +1765,10 @@
             <button type="button" class="emr-action-btn" onclick="printEmrForm()">
               <span>&#128424;</span>
               <span>In / Lưu PDF</span>
+            </button>
+            <button type="button" class="emr-action-btn danger-soft" onclick="resetAll()">
+              <span>&#128465;</span>
+              <span>Xóa</span>
             </button>
           </div>
         </div>
@@ -3354,7 +3337,8 @@
       renderOutputTables();
       renderEmrForm();
       clearInputsAfterExport();
-      copyPreviewArea(false);
+      emrfMsg("", false);
+      setStatus("Đã thêm vào form bên dưới.", false);
     }
 
     function cellStyle(isBold = false) {
