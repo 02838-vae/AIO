@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "18/12/2026 17:21",
+ "updated": "18/12/2026 17:26",
  "rows": [
   {
    "ac": "B787",
@@ -46,7 +46,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "HALON EXTINGUISHER",
-   "pn": "898052",
+   "pn": "898052.0",
    "note": ""
   },
   {
@@ -54,7 +54,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "HALON EXTINGUISHER",
-   "pn": "476288",
+   "pn": "476288.0",
    "note": ""
   },
   {
@@ -90,7 +90,7 @@ window.PART_CATALOG={
    "note": ""
   },
   {
-   "ac": "",
+   "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PBE",
    "sub": "",
@@ -262,7 +262,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "WATER EXTINGUISHER",
-   "pn": "892480",
+   "pn": "892480.0",
    "note": ""
   },
   {
