@@ -1021,7 +1021,7 @@
     .emrf-t1 .g { background: #d9d9d9; font-weight: 700; font-size: 8.8px; border-top: 1px solid #000; }
     .emrf-t1 .g.l { text-align: left; }
     .emrf-t1 .sh th { font-weight: 400; font-size: 8.8px; border-bottom: 1px solid #000; }
-    .emrf-t1 td { border-bottom: 1px solid #000; font-weight: 700; }
+    .emrf-t1 td { border-bottom: 1px solid #000; font-weight: 400; }
     .emrf-t1 th:not(:first-child), .emrf-t1 td:not(:first-child) { border-left: 1px solid #000; }
     .emrf-t1 td:last-child, .emrf-t1 .sh th:last-child { border-right: 1px solid #000; }
     .emrf-t1 tr.shade td { background: #e8e8e8; }
@@ -1030,7 +1030,7 @@
     .emrf-t2 { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-size: 11.5px; }
     .emrf-t2 th, .emrf-t2 td { border: 1px solid #000; height: 24px; padding: 2px 6px; text-align: center; vertical-align: middle; overflow: hidden; white-space: nowrap; }
     .emrf-t2 th { font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 11.5px; }
-    .emrf-t2 td { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; font-weight: 700; font-size: 10.8px; }
+    .emrf-t2 td { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; font-weight: 400; font-size: 10.8px; }
 
     #emrPrintRoot { display: none; }
     @media print {
@@ -1966,6 +1966,13 @@
       /* ---------- dữ liệu ---------- */
       function newNode(name) { return { name, kids: new Map(), parts: [], total: 0 }; }
 
+      /* Excel hay xuất P/N số nguyên thành 892480.0 — bỏ đuôi .0 thừa */
+      function normalizePn(pn) {
+        const s = String(pn == null ? "" : pn).trim();
+        if (/^\d+\.0+$/.test(s)) return s.replace(/\.0+$/, "");
+        return s;
+      }
+
       function buildTree(rows) {
         const root = newNode("");
         rows.forEach((r) => {
@@ -1978,8 +1985,9 @@
             node = node.kids.get(name);
             chain.push(node);
           });
-          if (r.pn) {
-            node.parts.push({ pn: r.pn, note: r.note || "", path });
+          const pn = normalizePn(r.pn);
+          if (pn) {
+            node.parts.push({ pn, note: r.note || "", path });
             chain.forEach((n) => n.total++);
           }
         });
@@ -3487,7 +3495,7 @@
 
     function readJobHeader() {
       const vae = document.getElementById("vaeInput").value.trim().toUpperCase();
-      if (!vae || !/^VAE\d{5}$/.test(vae)) return { error: "Chưa nhập mã VAE" };
+      if (!/^VAE\d{5}$/.test(vae)) return { error: "Nhập sai mã VAE" };
       const mode = document.getElementById("jobTypeSelect").value;
       if (!mode) return { error: "Vui lòng chọn Task hoặc Workorder." };
       const num = document.getElementById("jobNoInput").value.trim();
