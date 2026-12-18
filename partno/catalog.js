@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "18/12/2026 17:42",
+ "updated": "18/12/2026 17:47",
  "rows": [
   {
    "ac": "B787",
