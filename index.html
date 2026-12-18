@@ -1762,12 +1762,21 @@
             <h2 class="section-title">Form Event Material &amp; Tools Report</h2>
           </div>
           <div class="actions output-actions">
-            <button type="button" class="emr-action-btn primary" onclick="printEmrForm()">
+            <button type="button" class="emr-action-btn primary" id="emrfCopyBtn" onclick="copyEmrFormImage()">
+              <span>&#128247;</span>
+              <span>Copy hình</span>
+            </button>
+            <button type="button" class="emr-action-btn primary hidden" id="emrfShareBtn" onclick="shareEmrFormImage()">
+              <span>&#128228;</span>
+              <span>Chia sẻ</span>
+            </button>
+            <button type="button" class="emr-action-btn" onclick="printEmrForm()">
               <span>&#128424;</span>
               <span>In / Lưu PDF</span>
             </button>
           </div>
         </div>
+        <div class="status" id="emrfMsg"></div>
         <div class="emrf-viewport" id="emrfViewport"><div class="emrf-scaler" id="emrfScaler"></div></div>
       </section>
     </div>
@@ -3328,6 +3337,7 @@
 
       setStatus("", false);
       lastJobHeader = jobHdr;
+      loadHtml2canvas().catch(() => {});
       renderOutputTables();
       renderEmrForm();
       clearInputsAfterExport();
@@ -3609,6 +3619,124 @@
       window.print();
     }
     window.addEventListener("resize", fitEmrForm);
+
+    /* ---------------- Copy hình / Chia sẻ form ---------------- */
+    let html2canvasPromise = null;
+    function loadHtml2canvas() {
+      if (window.html2canvas) return Promise.resolve(window.html2canvas);
+      if (html2canvasPromise) return html2canvasPromise;
+      html2canvasPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement("script");
+        sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+        sc.onload = () => resolve(window.html2canvas);
+        sc.onerror = () => { html2canvasPromise = null; reject(new Error("load")); };
+        document.head.appendChild(sc);
+      });
+      return html2canvasPromise;
+    }
+
+    function emrfMsg(text, isError) {
+      const el = document.getElementById("emrfMsg");
+      el.textContent = text;
+      el.classList.toggle("error", !!isError);
+    }
+
+    function emrFileBase() {
+      const h = lastJobHeader;
+      return "EMR-" + h.vae + "-" + (h.mode === "Task" ? "TASK" : "WO") + h.num;
+    }
+
+    /* kiểm tra dữ liệu trước khi tạo hình; trả về true nếu đủ điều kiện */
+    function prepareEmrForm() {
+      const hdr = readJobHeader();
+      if (hdr.error) { emrfMsg(hdr.error, true); return false; }
+      if (!chemEntries.length && !toolEntries.length) {
+        emrfMsg("Chưa có dữ liệu. Hãy bấm Xuất trước.", true);
+        return false;
+      }
+      lastJobHeader = hdr;
+      renderEmrForm();
+      return true;
+    }
+
+    async function renderEmrBlob() {
+      const h2c = await loadHtml2canvas();
+      const holder = document.createElement("div");
+      holder.style.cssText = "position:fixed;left:-10000px;top:0;width:1122px;background:#fff;";
+      holder.innerHTML = buildEmrFormHtml();
+      document.body.appendChild(holder);
+      try {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const canvas = await h2c(holder.firstElementChild, { scale: 2, backgroundColor: "#ffffff", useCORS: true, logging: false });
+        return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("blob"))), "image/png"));
+      } finally {
+        document.body.removeChild(holder);
+      }
+    }
+
+    function downloadBlob(blob, name) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    async function copyEmrFormImage() {
+      if (!prepareEmrForm()) return;
+      const btn = document.getElementById("emrfCopyBtn");
+      btn.disabled = true;
+      emrfMsg("Đang tạo hình...", false);
+      try {
+        const blobPromise = renderEmrBlob();
+        if (navigator.clipboard && window.ClipboardItem) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
+            emrfMsg("Đã copy hình form. Dán (Ctrl+V) vào nơi cần gửi.", false);
+            return;
+          } catch (err) { /* chuyển sang tải file */ }
+        }
+        const blob = await blobPromise;
+        downloadBlob(blob, emrFileBase() + ".png");
+        emrfMsg("Trình duyệt không cho copy hình, đã tải file " + emrFileBase() + ".png.", false);
+      } catch (e) {
+        emrfMsg("Không tạo được hình (cần kết nối mạng lần đầu). Hãy dùng In / Lưu PDF.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function shareEmrFormImage() {
+      if (!prepareEmrForm()) return;
+      const btn = document.getElementById("emrfShareBtn");
+      btn.disabled = true;
+      emrfMsg("Đang tạo hình...", false);
+      try {
+        const blob = await renderEmrBlob();
+        const file = new File([blob], emrFileBase() + ".png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: emrFileBase() });
+          emrfMsg("", false);
+        } else {
+          downloadBlob(blob, file.name);
+          emrfMsg("Thiết bị không hỗ trợ chia sẻ, đã tải file " + file.name + ".", false);
+        }
+      } catch (e) {
+        if (e && e.name === "AbortError") emrfMsg("", false);
+        else emrfMsg("Không chia sẻ được. Hãy thử Copy hình hoặc In / Lưu PDF.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    (function initEmrShareButton() {
+      try {
+        const f = new File([new Blob(["x"], { type: "image/png" })], "a.png", { type: "image/png" });
+        if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+          document.getElementById("emrfShareBtn").classList.remove("hidden");
+        }
+      } catch (e) { /* không hỗ trợ */ }
+    })();
 
     function clearInputsAfterExport() {
       document.getElementById("toolSnInput").value = "";
