@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet" />
   <title>EMR Event Material Report & MEL Calculator</title>
   <style>
     :root {
@@ -986,6 +986,48 @@
     #pnZoom.open { display: flex; }
     #pnZoom img { max-width: 100%; max-height: 100%; border-radius: 10px; background: #fff; }
 
+
+    /* ===== FORM EVENT MATERIAL & TOOLS REPORT (A4 ngang) ===== */
+    .emrf-viewport { overflow: hidden; border: 1px solid #cbd5e1; border-radius: 8px; background: #e5e9f0; position: relative; }
+    .emrf-scaler { width: 1122px; transform-origin: top left; }
+    .emrf-empty { padding: 36px 16px; text-align: center; color: #64748b; font-size: 14px; background: #fff; }
+    .emrf-page { width: 1122px; min-height: 790px; padding: 11px; box-sizing: border-box; background: #fff; color: #000; font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; font-weight: 400; }
+    .emrf-frame { border: 3px solid #000; min-height: 766px; box-sizing: border-box; }
+    .emrf-head { display: flex; border-bottom: 3px solid #000; height: 70px; }
+    .emrf-logo { width: 128px; display: flex; align-items: center; justify-content: center; border-right: 2px solid #000; }
+    .emrf-logo img { width: 112px; height: auto; display: block; }
+    .emrf-title { flex: 1; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 25px; }
+    .emrf-dt, .emrf-pg { display: flex; flex-direction: column; justify-content: center; border-left: 2px solid #000; padding: 0 10px; font-weight: 800; font-size: 15px; line-height: 1; }
+    .emrf-dt { width: 104px; align-items: center; gap: 15px; }
+    .emrf-pg { width: 122px; align-items: center; gap: 15px; }
+    .emrf-body { padding: 14px 8px 0; }
+    .emrf-h1 { font-weight: 800; font-size: 16px; margin: 0 0 6px; }
+    .emrf-h2 { font-weight: 800; font-size: 16.5px; margin: 0 0 3px; }
+    .emrf-t1 { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.8px; }
+    .emrf-t1 th, .emrf-t1 td { padding: 1px 4px; height: 18px; overflow: hidden; white-space: nowrap; text-align: center; vertical-align: middle; }
+    .emrf-t1 .g { background: #d9d9d9; font-weight: 700; font-size: 8.8px; border-top: 1px solid #000; }
+    .emrf-t1 .g.l { text-align: left; }
+    .emrf-t1 .sh th { font-weight: 400; font-size: 8.8px; border-bottom: 1px solid #000; }
+    .emrf-t1 td { border-bottom: 1px solid #000; font-weight: 400; }
+    .emrf-t1 th:not(:first-child), .emrf-t1 td:not(:first-child) { border-left: 1px solid #000; }
+    .emrf-t1 td:last-child, .emrf-t1 .sh th:last-child { border-right: 1px solid #000; }
+    .emrf-t1 tr.shade td { background: #e8e8e8; }
+    .emrf-gap { height: 70px; }
+    .emrf-cap { text-align: center; font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 11.5px; margin-bottom: 4px; }
+    .emrf-t2 { width: 100%; border-collapse: collapse; table-layout: fixed; font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-size: 11.5px; }
+    .emrf-t2 th, .emrf-t2 td { border: 1px solid #000; height: 24px; padding: 2px 6px; text-align: center; vertical-align: middle; overflow: hidden; white-space: nowrap; }
+    .emrf-t2 th { font-family: "Noto Serif", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 11.5px; }
+    .emrf-t2 td { font-family: "Noto Sans", "Segoe UI", Arial, sans-serif; font-weight: 400; font-size: 10.8px; }
+
+    #emrPrintRoot { display: none; }
+    @media print {
+      @page { size: A4 landscape; margin: 0; }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
+      body > *:not(#emrPrintRoot) { display: none !important; }
+      #emrPrintRoot { display: block !important; }
+      #emrPrintRoot .emrf-page { -webkit-print-color-adjust: exact; print-color-adjust: exact; page-break-inside: avoid; }
+    }
+
     .actions {
       margin-top: 20px;
       padding-top: 16px;
@@ -1615,6 +1657,25 @@
 
         <div class="grid-form">
           <div class="field-group">
+            <label class="emr-label" for="vaeInput">Mã VAE</label>
+            <input type="text" id="vaeInput" placeholder="VAExxxxx" maxlength="8" autocomplete="off" autocapitalize="characters" oninput="this.value = this.value.toUpperCase()" />
+          </div>
+
+          <div class="field-group">
+            <label class="emr-label" for="jobTypeSelect">Task / Workorder</label>
+            <select id="jobTypeSelect" onchange="onJobTypeChange()">
+              <option value="">-- Chọn --</option>
+              <option value="Task">Task</option>
+              <option value="Workorder">Workorder</option>
+            </select>
+          </div>
+
+          <div id="jobNoWrapper" class="field-group hidden">
+            <label class="emr-label" for="jobNoInput" id="jobNoLabel">Số Task</label>
+            <input type="text" id="jobNoInput" placeholder="Nhập số Task" autocomplete="off" />
+          </div>
+
+          <div class="field-group">
             <label class="emr-label" for="typeSelect">Category</label>
             <select id="typeSelect" onchange="onTypeChange()">
               <option value="">-- Chọn loại --</option>
@@ -1693,8 +1754,25 @@
           <div id="outputPreview" class="preview-block"></div>
         </div>
       </section>
+
+      <section class="card" id="emrFormCard">
+        <div class="section-heading">
+          <div class="section-title-group">
+            <span class="section-dot"></span>
+            <h2 class="section-title">Form Event Material &amp; Tools Report</h2>
+          </div>
+          <div class="actions output-actions">
+            <button type="button" class="emr-action-btn primary" onclick="printEmrForm()">
+              <span>&#128424;</span>
+              <span>In / Lưu PDF</span>
+            </button>
+          </div>
+        </div>
+        <div class="emrf-viewport" id="emrfViewport"><div class="emrf-scaler" id="emrfScaler"></div></div>
+      </section>
     </div>
   </div>
+  <div id="emrPrintRoot" aria-hidden="true"></div>
 
   <!-- TRANG CHÍNH 3: TRA CỨU PART NUMBER -->
   <div id="part-number-app" aria-label="Tra cứu Part number">
@@ -2844,6 +2922,7 @@
 
     let chemEntries = [];
     let toolEntries = [];
+    let lastJobHeader = null;
     let currentExportHtml = "";
 
     function compareAlphaNumeric(a, b) {
@@ -2973,7 +3052,8 @@
 
       document.getElementById("pickslipWrapper").classList.add("hidden");
       document.getElementById("serialBatchWrapper").classList.add("hidden");
-      document.getElementById("qtyWrapper").classList.toggle("hidden", isTool);
+      // Used Qty luôn ẩn: Hóa chất mặc định 1.0, Tool không dùng
+      document.getElementById("qtyWrapper").classList.add("hidden");
 
       document.getElementById("pickslipInput").value = "";
       document.getElementById("serialBatchInput").value = "";
@@ -3025,6 +3105,24 @@
       return String(pn || "").trim().toUpperCase().replace(/[^A-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
     }
 
+    /* Danh sách ảnh thật trong emr_img (emr_img/files.json do build.py / GitHub Action tạo) */
+    let emrFileMap = null, emrFileMapPromise = null;
+    function loadEmrFileMap() {
+      if (emrFileMapPromise) return emrFileMapPromise;
+      emrFileMapPromise = fetch("emr_img/files.json?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list) => {
+          const m = new Map();
+          // ưu tiên webp, rồi jpg, jpeg, png nếu trùng P/N
+          const rank = (f) => ["webp", "jpg", "jpeg", "png"].indexOf(f.split(".").pop().toLowerCase());
+          list.slice().sort((a, b) => rank(b) - rank(a)).forEach((f) => m.set(emrImgSlug(f.replace(/\.[^.]+$/, "")), f));
+          emrFileMap = m;
+          return m;
+        })
+        .catch(() => (emrFileMap = new Map()));
+      return emrFileMapPromise;
+    }
+
     function updatePnPreview() {
       const box = document.getElementById("pnPreview");
       const pn = document.getElementById("pnSelect").value.trim();
@@ -3036,8 +3134,15 @@
       const base = emrImgSlug(pn);
       const names = [...new Set([base, base.toLowerCase()])];
       const exts = ["webp", "jpg", "jpeg", "png"];
-      const candidates = [];
+      let candidates = [];
       names.forEach((n) => exts.forEach((x) => candidates.push("emr_img/" + encodeURIComponent(n) + "." + x)));
+      if (emrFileMap === null) {
+        box.className = "pn-preview show";
+        box.innerHTML = "";
+        loadEmrFileMap().then(updatePnPreview);
+        return;
+      }
+      if (emrFileMap.has(base)) candidates = ["emr_img/" + encodeURIComponent(emrFileMap.get(base))];
       box.className = "pn-preview show";
       box.innerHTML = "";
       let k = 0;
@@ -3165,6 +3270,12 @@
       const opt = pnSelect.options[pnSelect.selectedIndex];
       const descVal = (opt ? (opt.getAttribute("data-desc") || "") : "").trim();
 
+      const jobHdr = readJobHeader();
+      if (jobHdr.error) {
+        setStatus(jobHdr.error, true);
+        return;
+      }
+
       if (!typeVal) {
         setStatus("Vui lòng nhập đầy đủ: chọn Category (Tool / Hóa chất).", true);
         return;
@@ -3175,11 +3286,7 @@
       }
 
       if (typeVal === "Hóa chất") {
-        const qtyVal = document.getElementById("qtyInput").value.trim();
-        if (!qtyVal) {
-          setStatus("Vui lòng nhập đầy đủ thông tin còn thiếu: Used Qty.", true);
-          return;
-        }
+        const qtyVal = "1.0"; // mặc định Used Qty của Hóa chất
 
         const matched = findMatchedChemRecord(refVal, pnVal);
         if (matched && isChemExpired(matched.exp)) {
@@ -3220,7 +3327,9 @@
       }
 
       setStatus("", false);
+      lastJobHeader = jobHdr;
       renderOutputTables();
+      renderEmrForm();
       clearInputsAfterExport();
       copyPreviewArea(false);
     }
@@ -3349,6 +3458,158 @@
       }
     }
 
+
+    /* ---------------- Mã VAE + Task / Workorder ---------------- */
+    function onJobTypeChange() {
+      const mode = document.getElementById("jobTypeSelect").value;
+      const wrap = document.getElementById("jobNoWrapper");
+      const label = document.getElementById("jobNoLabel");
+      const input = document.getElementById("jobNoInput");
+      wrap.classList.toggle("hidden", !mode);
+      if (mode === "Task") {
+        label.textContent = "Số Task";
+        input.placeholder = "Nhập số Task";
+      } else if (mode === "Workorder") {
+        label.textContent = "Số WO";
+        input.placeholder = "Nhập số WO";
+      }
+      input.value = "";
+    }
+
+    function readJobHeader() {
+      const vae = document.getElementById("vaeInput").value.trim().toUpperCase();
+      if (!/^VAE\d{5}$/.test(vae)) return { error: "Nhập sai mã VAE" };
+      const mode = document.getElementById("jobTypeSelect").value;
+      if (!mode) return { error: "Vui lòng chọn Task hoặc Workorder." };
+      const num = document.getElementById("jobNoInput").value.trim();
+      if (!num) return { error: mode === "Task" ? "Vui lòng nhập số Task." : "Vui lòng nhập số WO." };
+      return { vae, mode, num };
+    }
+
+    /* ---------------- Form Event Material & Tools Report ---------------- */
+    const EMR_LOGO_SRC = "data:image/jpeg;base64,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";
+    const EMR_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    function emrStamp() {
+      const d = new Date();
+      return {
+        date: pad2(d.getDate()) + "." + EMR_MONTHS[d.getMonth()] + "." + d.getFullYear(),
+        time: pad2(d.getHours()) + ":" + pad2(d.getMinutes())
+      };
+    }
+
+    function fmtQty1(q) {
+      const n = parseFloat(String(q ?? "").replace(",", "."));
+      return Number.isFinite(n) ? n.toFixed(1) : String(q ?? "");
+    }
+
+    function buildEmrFormHtml() {
+      const h = lastJobHeader;
+      const st = emrStamp();
+      const isTask = h.mode === "Task";
+      const titleLine = isTask ? "Taskcard: SEQ " + h.num : "Workorder: " + h.num;
+      const requestLine = isTask
+        ? "Part Request for Maintenance Event Taskcard SEQ " + h.num
+        : "Part Request for Workorder " + h.num;
+
+      let shade = false, prevKey = null;
+      const chemRows = chemEntries.map((e) => {
+        const key = e.pn + "|" + e.pickslip;
+        if (prevKey !== null && key !== prevKey) shade = !shade;
+        prevKey = key;
+        const q = fmtQty1(e.qty);
+        return `<tr class="${shade ? "shade" : ""}">` +
+          `<td>${escUpper(e.pn)}</td><td>${escUpper(e.desc)}</td><td>${q}</td>` +
+          `<td>${escUpper(e.pickslip)}</td><td>${escUpper(e.snBatch)}</td></tr>`;
+      }).join("");
+
+      const toolRowsArr = toolEntries.map((e) =>
+        `<tr><td>${escUpper(e.desc)}</td><td>${escUpper(e.pn)}</td><td>${escUpper(e.sn)}</td><td>${escUpper(e.exp)}</td></tr>`);
+      while (toolRowsArr.length < 4) toolRowsArr.push("<tr><td></td><td></td><td></td><td></td></tr>");
+
+      return `<div class="emrf-page"><div class="emrf-frame">
+        <div class="emrf-head">
+          <div class="emrf-logo"><img alt="VAECO" src="${EMR_LOGO_SRC}"></div>
+          <div class="emrf-title">EVENT MATERIAL &amp; TOOLS REPORT</div>
+          <div class="emrf-dt"><span>${st.date}</span><span>${st.time}</span></div>
+          <div class="emrf-pg"><span>Page 1 / 1</span><span>${esc(h.vae)}</span></div>
+        </div>
+        <div class="emrf-body">
+          <div class="emrf-h1">${esc(titleLine)}</div>
+          <div class="emrf-h2">Include Tools</div>
+          <table class="emrf-t1">
+            <colgroup><col style="width:21%"><col style="width:31%"><col style="width:8%"><col style="width:16%"><col style="width:24%"></colgroup>
+            <thead>
+              <tr><th class="g l" colspan="3">${esc(requestLine)}</th><th class="g">Pickslip</th><th class="g"></th></tr>
+              <tr><th class="g l" colspan="5">Work Step 1</th></tr>
+              <tr class="sh"><th>Partnumber</th><th>Description</th><th>QTY</th><th>Number</th><th>Serial / Batch Number</th></tr>
+            </thead>
+            <tbody>${chemRows}</tbody>
+          </table>
+          <div class="emrf-gap"></div>
+          <div class="emrf-cap">Tools and Equipment Used</div>
+          <table class="emrf-t2">
+            <colgroup><col style="width:41%"><col style="width:20%"><col style="width:18.5%"><col style="width:20.5%"></colgroup>
+            <thead><tr><th>DESCRIPTION</th><th>P/N</th><th>S/N</th><th>EXP</th></tr></thead>
+            <tbody>${toolRowsArr.join("")}</tbody>
+          </table>
+        </div>
+      </div></div>`;
+    }
+
+    function fitEmrForm() {
+      const vp = document.getElementById("emrfViewport");
+      const sc = document.getElementById("emrfScaler");
+      const el = sc.firstElementChild;
+      if (!el || !vp.clientWidth) return;
+      if (el.classList.contains("emrf-empty")) {
+        sc.style.width = "100%";
+        sc.style.transform = "none";
+        vp.style.height = "auto";
+        return;
+      }
+      sc.style.width = "1122px";
+      const s = Math.min(1, vp.clientWidth / 1122);
+      sc.style.transform = "scale(" + s + ")";
+      vp.style.height = Math.ceil(el.offsetHeight * s) + "px";
+    }
+
+    function renderEmrForm() {
+      const sc = document.getElementById("emrfScaler");
+      if (!lastJobHeader || (!chemEntries.length && !toolEntries.length)) {
+        sc.innerHTML = '<div class="emrf-empty">Chưa có dữ liệu. Nhập Mã VAE, Task/Workorder rồi bấm <em>Xuất</em> để tạo form.</div>';
+      } else {
+        sc.innerHTML = buildEmrFormHtml();
+      }
+      fitEmrForm();
+    }
+
+    function printEmrForm() {
+      const hdr = readJobHeader();
+      if (hdr.error) {
+        setStatus(hdr.error, true);
+        return;
+      }
+      if (!chemEntries.length && !toolEntries.length) {
+        setStatus("Chưa có dữ liệu để in form. Hãy bấm Xuất trước.", true);
+        return;
+      }
+      lastJobHeader = hdr;
+      renderEmrForm();
+      document.getElementById("emrPrintRoot").innerHTML = buildEmrFormHtml();
+      setStatus("", false);
+      const oldTitle = document.title;
+      document.title = "EMR-" + hdr.vae + "-" + (hdr.mode === "Task" ? "TASK" : "WO") + hdr.num;
+      const restore = () => {
+        document.title = oldTitle;
+        document.getElementById("emrPrintRoot").innerHTML = "";
+        window.removeEventListener("afterprint", restore);
+      };
+      window.addEventListener("afterprint", restore);
+      window.print();
+    }
+    window.addEventListener("resize", fitEmrForm);
+
     function clearInputsAfterExport() {
       document.getElementById("toolSnInput").value = "";
       document.getElementById("expInput").value = "";
@@ -3362,6 +3623,7 @@
       toolEntries = [];
       currentExportHtml = "";
       renderEmptyStateIfNeeded();
+      renderEmrForm();
       setStatus("", false);
     }
 
@@ -3381,6 +3643,7 @@
     document.getElementById("refPnSelect").innerHTML = `<option value="">-- Chọn loại trước --</option>`;
     populatePartNumbers(getFilteredItems(""));
     renderEmptyStateIfNeeded();
+    renderEmrForm();
   </script>
 </body>
 </html>
