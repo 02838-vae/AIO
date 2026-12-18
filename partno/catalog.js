@@ -1,4 +1,501 @@
 window.PART_CATALOG={
- "updated": "15/12/2026 17:46",
- "items": []
+ "updated": "18/12/2026 00:42",
+ "rows": [
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "OVEN",
+   "pn": "4323200-91-6600",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "WATER BOILER",
+   "pn": "4620-2221-00",
+   "note": "FWD GALLEY, GALLEY 2"
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "WATER BOILER",
+   "pn": "4620-2222-00",
+   "note": "AFT GALLEY"
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "REFRIGERATOR",
+   "pn": "600-2",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "ESPRESSO MAKER",
+   "pn": "HFE2007-01",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE FILE EXTINGUISHER",
+   "sub": "",
+   "pn": "898052",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE FILE EXTINGUISHER",
+   "sub": "",
+   "pn": "476288",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE OXYGEN CYLINDER",
+   "sub": "",
+   "pn": "4491024-000",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "119003-21",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "E28180-20-0006",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "802300-14",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-306",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-312",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-320",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEGAPHONE",
+   "sub": "",
+   "pn": "A3-06-1402",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "",
+   "pn": "P2-07-0020-002",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT BATTERY",
+   "sub": "",
+   "pn": "P2-07-0021-002",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT TAMPER SHIELD",
+   "sub": "",
+   "pn": "A1-26-0086-002",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CREW LIFEVEST",
+   "sub": "",
+   "pn": "P01202-101C",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CREW LIFEVEST",
+   "sub": "",
+   "pn": "P0723-103WC",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CREW LIFEVEST",
+   "sub": "",
+   "pn": "66601-501",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CREW LIFEVEST",
+   "sub": "",
+   "pn": "66601-513",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEMO KIT",
+   "sub": "",
+   "pn": "S6-02-0001-001",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "1055-2-021-8110",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "1027-2-011-8011",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "2010-5-011-2256",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "1028-2-021-8003",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "502761-413-2824",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT SEAT BELT",
+   "sub": "",
+   "pn": "1069-2-011-8110",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "UPK",
+   "sub": "",
+   "pn": "6240-10E",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEDICAL KIT",
+   "sub": "",
+   "pn": "6240-28",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "WATER FIRE EXTINGUISHER",
+   "sub": "",
+   "pn": "892480",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CRASH AXE",
+   "sub": "",
+   "pn": "42D8331",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT LIFE VEST",
+   "sub": "",
+   "pn": "P0640-101",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT LIFE VEST",
+   "sub": "",
+   "pn": "P0640-103",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT LIFE VEST",
+   "sub": "",
+   "pn": "216200-0",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "INFANT LIFE VEST",
+   "sub": "",
+   "pn": "216203-0",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "P01202-101",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "P0723E105P",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "P0723-103W",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "P0723E-103W",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "66601-113",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SPARE LIFE VEST",
+   "sub": "",
+   "pn": "66601-101",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "LAVATORY",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "Y SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "C SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "YD SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "COCKPIT SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "ATTENDANT SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "OVERHEAD",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "OVEN",
+   "pn": "4323100-01-6622",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "OVEN",
+   "pn": "8202-10-0000-00",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "BEVERAGE MAKER",
+   "pn": "64771-001-003",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "COFFEE MAKER",
+   "pn": "HFA2000-10",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "WATER BOILER",
+   "pn": "62197-001-001",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "C SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "Y SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "COCKPIT SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "ATTENDANT SEAT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "OVERHEAD",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  }
+ ]
 };
