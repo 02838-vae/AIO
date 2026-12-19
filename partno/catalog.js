@@ -46,7 +46,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "HALON EXTINGUISHER",
-   "pn": "898052.0",
+   "pn": "898052",
    "note": ""
   },
   {
@@ -54,7 +54,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "HALON EXTINGUISHER",
-   "pn": "476288.0",
+   "pn": "476288",
    "note": ""
   },
   {
@@ -262,7 +262,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE FILE EXTINGUISHER",
    "sub": "WATER EXTINGUISHER",
-   "pn": "892480.0",
+   "pn": "892480",
    "note": ""
   },
   {
@@ -460,9 +460,9 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "C SEAT",
-   "item": "",
+   "item": "RECLINE ACTUATOR",
    "sub": "",
-   "pn": "",
+   "pn": "RPB1110",
    "note": ""
   },
   {
