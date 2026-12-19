@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "19/12/2026 08:58",
+ "updated": "19/12/2026 08:59",
  "rows": [
   {
    "ac": "B787",
@@ -444,9 +444,9 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "LAVATORY",
-   "item": "",
-   "sub": "",
-   "pn": "",
+   "item": "WASTE COMPARTMENT",
+   "sub": "WASTE CONTAINER",
+   "pn": "PKAT132000A0001",
    "note": ""
   },
   {
@@ -484,9 +484,9 @@ window.PART_CATALOG={
   {
    "ac": "B787",
    "cat": "ATTENDANT SEAT",
-   "item": "",
+   "item": "DAMPER",
    "sub": "",
-   "pn": "",
+   "pn": "SP20523",
    "note": ""
   },
   {
