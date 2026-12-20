@@ -1,7 +1,7 @@
 /* Service worker cho trang AIO: ảnh cache-first, index/manifest network-first (timeout) */
 const PAGE = "aio-page-v1";
 const IMG = "aio-img-v1";
-const IMG_RE = /\/(pn_thumb|pn_img|ac_img|category_img|emr_img)\/|\/room\.webp$/;
+const IMG_RE = /\/(pn_thumb|pn_web|ac_web|category_web|emr_img)\/|\/room\.webp$/;
 const MAX_IMG = 800;
 
 self.addEventListener("install", () => self.skipWaiting());

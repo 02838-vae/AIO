@@ -1,12 +1,22 @@
 #!/usr/bin/env python3
-"""catalog.xlsx + pn_img/ -> partno/catalog.js + pn_thumb/ (anh nho cho the)
-Cung xu ly anh_emr/ -> emr_img/ (trang Event Material Report).
+"""catalog.xlsx + anh nguon -> du lieu va anh WebP toi uu cho trang AIO
+
+  pn_img/        (nguon, ban tu them)  ->  pn_web/ (anh lon 1600px) + pn_thumb/ (anh the 520x390)
+  anh_emr/       (nguon, ban tu them)  ->  emr_img/ (trang Event Material Report)
+  ac_img/        (nguon, anh nen nut A/C)       ->  ac_web/
+  category_img/  (nguon, anh nen nut Category)  ->  category_web/
+  catalog.xlsx                          ->  partno/catalog.js
+  tat ca                                ->  img_manifest.json (danh sach anh that + ma phien ban ?v=)
 
 Cai 1 lan:  pip install pillow openpyxl
 Chay:       python build.py   (hoac bam dup chay_build.bat)
+
+Anh chi duoc chuyen lai khi file nguon doi (luu dau van tay trong .build_cache.json),
+nen cac lan build sau rat nhanh va khong tao commit thua.
 """
-import json, re, sys, time
+import hashlib, json, re, sys, time
 from pathlib import Path
+from urllib.parse import quote
 
 try:
     import openpyxl
@@ -16,6 +26,14 @@ except ImportError:
 
 HERE = Path(__file__).resolve().parent
 EXTS = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
+CACHE_FILE = HERE / ".build_cache.json"
+MANIFEST_DIRS = ["pn_web", "pn_thumb", "ac_web", "category_web", "emr_img"]
+
+try:
+    cache = json.loads(CACHE_FILE.read_text(encoding="utf-8"))
+except Exception:
+    cache = {}
+new_cache = {}
 
 
 def cell(v):
@@ -23,50 +41,85 @@ def cell(v):
 
 
 def slug(t):
+    # PHAI giong slugKey() trong index.html
     return re.sub(r"[^A-Z0-9._-]+", "-", str(t).strip().upper()).strip("-")
 
 
-def save(im, box, path, q):
-    im = im.copy()
-    im.thumbnail(box, Image.LANCZOS)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    im.save(path, "JPEG" if path.suffix == ".jpg" else "WEBP", quality=q,
-            **({"optimize": True} if path.suffix == ".jpg" else {"method": 6}))
+def normalize_pn(p):
+    """Excel hay luu P/N so nguyen thanh 892480.0 -> bo duoi .0"""
+    p = p.strip()
+    return re.sub(r"\.0+$", "", p) if re.fullmatch(r"\d+\.0+", p) else p
+
+
+def md5(path):
+    return hashlib.md5(path.read_bytes()).hexdigest()
+
+
+def convert(src, src_hash, dst, box, q):
+    """Chuyen anh sang WebP (khong phong to). Bo qua neu nguon + thong so khong doi."""
+    key = f"{src_hash}|{box[0]}x{box[1]}|q{q}"
+    rel = dst.relative_to(HERE).as_posix()
+    new_cache[rel] = key
+    if dst.exists() and cache.get(rel) == key:
+        return False
+    with Image.open(src) as im:
+        im = ImageOps.exif_transpose(im)
+        alpha = im.mode in ("RGBA", "LA", "PA") or "transparency" in im.info
+        im = im.convert("RGBA" if alpha else "RGB")
+        im.thumbnail(box, Image.LANCZOS)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        im.save(dst, "WEBP", quality=q, method=6)
+    return True
+
+
+def sync(src_dir, targets, label):
+    """targets: [(thu muc dich, (rong, cao), chat luong)]. Tra ve {ten_slug: file nguon}."""
+    src_dir.mkdir(exist_ok=True)
+    files, dup = {}, []
+    for p in sorted(src_dir.iterdir()):
+        if p.suffix.lower() not in EXTS:
+            continue
+        k = slug(p.stem)
+        if not k:
+            continue
+        if k in files:
+            dup.append(f"{p.name} (trung ten voi {files[k].name}, bo qua)")
+            continue
+        files[k] = p
+    done = 0
+    for k, p in files.items():
+        h = md5(p)
+        for out, box, q in targets:
+            if convert(p, h, out / f"{k}.webp", box, q):
+                done += 1
+    for out, _, _ in targets:  # don anh thua (ke ca thumb .jpg cu)
+        if out.exists():
+            for f in out.iterdir():
+                if f.suffix.lower() in EXTS and not (f.suffix.lower() == ".webp" and f.stem in files):
+                    f.unlink()
+    print(f"[{label}] {len(files)} anh ({done} file moi/doi)")
+    for d in dup:
+        print("  CANH BAO:", d)
+    return files
 
 
 def build_emr():
-    src, out = HERE / "anh_emr", HERE / "emr_img"
-    src.mkdir(exist_ok=True)
-    keep, done = set(), 0
-    for p in sorted(src.iterdir()):
-        if p.suffix.lower() not in EXTS:
-            continue
-        name = slug(p.stem)
-        keep.add(name)
-        dst = out / f"{name}.webp"
-        if dst.exists() and dst.stat().st_mtime >= p.stat().st_mtime:
-            continue
-        with Image.open(p) as im:
-            save(ImageOps.exif_transpose(im).convert("RGB"), (1000, 750), dst, 82)
-        done += 1
-    if out.exists():
-        for f in out.glob("*.webp"):
-            if f.stem not in keep:
-                f.unlink()
-    print(f"[EMR] {len(keep)} anh ({done} moi/doi) -> emr_img/")
+    sync(HERE / "anh_emr", [(HERE / "emr_img", (1000, 750), 80)], "EMR")
 
 
-def norm_name(s):
-    return re.sub(r"[\s/\\]+", "-", s).upper()
+def build_extra():
+    for s, o in (("ac_img", "ac_web"), ("category_img", "category_web")):
+        if (HERE / s).is_dir():
+            sync(HERE / s, [(HERE / o, (1000, 750), 78)], s)
 
 
 def build_catalog():
     xlsx = HERE / "catalog.xlsx"
     if not xlsx.exists():
         print("[CATALOG] Khong thay catalog.xlsx - bo qua"); return
-    imgdir, thumbdir = HERE / "pn_img", HERE / "pn_thumb"
-    imgdir.mkdir(exist_ok=True)
-    files = {norm_name(p.stem): p for p in imgdir.iterdir() if p.suffix.lower() in EXTS}
+
+    files = sync(HERE / "pn_img",
+                 [(HERE / "pn_web", (1600, 1200), 78), (HERE / "pn_thumb", (520, 390), 74)], "PN IMG")
 
     wb = openpyxl.load_workbook(xlsx, data_only=True)
     ws = wb["catalog"] if "catalog" in wb.sheetnames else wb.worksheets[0]
@@ -87,7 +140,7 @@ def build_catalog():
         if not any((ac, cat, item, sub, pn)):
             continue
         # nhieu P/N trong 1 o: cach nhau bang xuong dong hoac dau ;
-        pns = [p.strip() for p in re.split(r"[\n;]+", str(r[ix["pn"]] or "")) if p.strip()] or [""]
+        pns = [normalize_pn(p) for p in re.split(r"[\n;]+", str(r[ix["pn"]] or "")) if p.strip()] or [""]
         for p in pns:
             if p:
                 if not ac or not cat:
@@ -97,39 +150,62 @@ def build_catalog():
                 used.add((ac, cat, item, sub, p))
             rows.append({"ac": ac, "cat": cat, "item": item, "sub": sub, "pn": p, "note": note})
 
-    # anh nho cho the (pn_thumb/<ten>.jpg)
-    missing, made = [], 0
-    for p in sorted({x["pn"] for x in rows if x["pn"]}):
-        src = files.get(norm_name(p))
-        if not src:
-            missing.append(p); continue
-        dst = thumbdir / f"{src.stem}.jpg"
-        if not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime:
-            with Image.open(src) as im:
-                save(ImageOps.exif_transpose(im).convert("RGB"), (520, 390), dst, 80)
-            made += 1
-        if src.suffix != ".jpg":
-            warns.append(f"anh {src.name}: nen dat duoi .jpg viet thuong")
-    if thumbdir.exists():
-        keep = {f.stem for f in files.values()}
-        for f in thumbdir.glob("*.jpg"):
-            if f.stem not in keep:
-                f.unlink()
+    pn_all = {x["pn"] for x in rows if x["pn"]}
+    missing = sorted(p for p in pn_all if slug(p) not in files)
 
-    out = HERE / "partno"; out.mkdir(exist_ok=True)
-    data = {"updated": time.strftime("%d/%m/%Y %H:%M"), "rows": rows}
-    (out / "catalog.js").write_text("window.PART_CATALOG=" + json.dumps(data, ensure_ascii=False, indent=1) + ";\n", encoding="utf-8")
+    # Chi ghi lai catalog.js khi noi dung doi -> giu ma phien ban, trinh duyet khong phai tai lai
+    target = HERE / "partno" / "catalog.js"
+    target.parent.mkdir(exist_ok=True)
+    updated = time.strftime("%d/%m/%Y %H:%M")
+    if target.exists():
+        try:
+            txt = target.read_text(encoding="utf-8")
+            old = json.loads(txt[len("window.PART_CATALOG="):].strip().rstrip(";"))
+            if old.get("rows") == rows:
+                updated = old.get("updated", updated)
+        except Exception:
+            pass
+    text = "window.PART_CATALOG=" + json.dumps({"updated": updated, "rows": rows}, ensure_ascii=False, indent=1) + ";\n"
+    if not target.exists() or target.read_text(encoding="utf-8") != text:
+        target.write_text(text, encoding="utf-8")
 
-    nparts = sum(1 for x in rows if x["pn"])
-    print(f"[CATALOG] {nparts} part number, {nparts - len(missing)} co anh ({made} anh nho moi) -> partno/catalog.js")
+    print(f"[CATALOG] {len(pn_all)} part number, {len(pn_all) - len(missing)} co anh -> partno/catalog.js")
     if missing:
         print(f"  CHUA CO ANH ({len(missing)}):", ", ".join(missing[:25]), "..." if len(missing) > 25 else "")
-    unused = sorted(set(files) - {norm_name(x["pn"]) for x in rows if x["pn"]})
+    unused = sorted(set(files) - {slug(p) for p in pn_all})
     if unused:
         print("  ANH KHONG KHOP P/N NAO:", ", ".join(unused[:25]))
     for w in warns:
         print("  CANH BAO:", w)
 
 
+def build_manifest():
+    dirs = {}
+    for d in MANIFEST_DIRS:
+        ent, folder = {}, HERE / d
+        if folder.is_dir():
+            for f in sorted(folder.glob("*.webp")):
+                ent[slug(f.stem)] = quote(f.name) + "?v=" + md5(f)[:8]
+        dirs[d] = ent
+    out = {"dirs": dirs}
+    cat = HERE / "partno" / "catalog.js"
+    if cat.exists():
+        out["catalog"] = "partno/catalog.js?v=" + md5(cat)[:8]
+    text = json.dumps(out, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    mf = HERE / "img_manifest.json"
+    if not mf.exists() or mf.read_text(encoding="utf-8") != text:
+        mf.write_text(text, encoding="utf-8")
+    print("[MANIFEST]", ", ".join(f"{k}={len(v)}" for k, v in dirs.items()), "-> img_manifest.json")
+
+
+def save_cache():
+    text = json.dumps(new_cache, indent=0, sort_keys=True)
+    if not CACHE_FILE.exists() or CACHE_FILE.read_text(encoding="utf-8") != text:
+        CACHE_FILE.write_text(text, encoding="utf-8")
+
+
 build_emr()
 build_catalog()
+build_extra()
+build_manifest()
+save_cache()

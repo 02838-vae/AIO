@@ -1972,7 +1972,7 @@
     /* =====================================================================
        PHẦN: TRA CỨU PART NUMBER
        Dữ liệu: partno/catalog.js (tạo bởi build.py từ catalog.xlsx)
-       Ảnh: pn_img/<PART NUMBER>.jpg  (ảnh nhỏ tự động: pn_thumb/)
+       Ảnh: build.py tạo pn_web/ và pn_thumb/ từ pn_img/ (tra qua img_manifest.json)
        Luồng chọn: A/C -> Category -> Item -> Sub-item -> Part number
        ===================================================================== */
     (function initPartCatalog() {
@@ -2058,14 +2058,14 @@
         getImgManifest().then((m) => {
           if (m) {
             const hit = kind === "thumb"
-              ? lookup("pn_thumb", pn) || lookup("pn_img", pn)
-              : lookup("pn_img", pn) || lookup("pn_thumb", pn);
+              ? lookup("pn_thumb", pn) || lookup("pn_web", pn)
+              : lookup("pn_web", pn) || lookup("pn_thumb", pn);
             imgCache.set(key, hit);
             return hit ? ok(hit) : fail();
           }
           const list = kind === "thumb"
-            ? [...candidates(pn, "pn_thumb", ["webp", "jpg"]), ...candidates(pn, "pn_img", ["webp", "jpg", "jpeg", "png"])]
-            : [...candidates(pn, "pn_img", ["webp", "jpg", "jpeg", "png"]), ...candidates(pn, "pn_thumb", ["webp", "jpg"])];
+            ? [...candidates(pn, "pn_thumb", ["webp"]), ...candidates(pn, "pn_web", ["webp"])]
+            : [...candidates(pn, "pn_web", ["webp"]), ...candidates(pn, "pn_thumb", ["webp"])];
           probe(list, (src) => { imgCache.set(key, src); ok(src); }, () => { imgCache.set(key, null); fail(); });
         });
       }
@@ -2123,7 +2123,7 @@
         if (depth <= 1) {
           boxes.querySelectorAll(".pn-box.ac").forEach((b) => {
             const name = b.dataset.k;
-            const dir = depth === 0 ? "ac_img" : "category_img";
+            const dir = depth === 0 ? "ac_web" : "category_web";
             const nm = depth === 0 ? name : sel[0] + "-" + name;
             const setBg = (src) => {
               if (b.querySelector(".bg")) return;
@@ -2136,7 +2136,7 @@
             };
             getImgManifest().then((m) => {
               if (m) { const src = lookup(dir, nm); if (src) setBg(src); return; }
-              probe(candidates(nm, dir, ["webp", "jpg", "png"]), setBg, () => {});
+              probe(candidates(nm, dir, ["webp"]), setBg, () => {});
             });
           });
         }
