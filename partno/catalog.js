@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "22/12/2026 14:56",
+ "updated": "22/12/2026 15:45",
  "rows": [
   {
    "ac": "B787",
@@ -205,7 +205,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "CREW LIFEVEST",
+   "sub": "CREW",
    "pn": "P01202-101C",
    "note": ""
   },
@@ -213,7 +213,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "CREW LIFEVEST",
+   "sub": "CREW",
    "pn": "P0723-103WC",
    "note": ""
   },
@@ -221,7 +221,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "CREW LIFEVEST",
+   "sub": "CREW",
    "pn": "66601-501",
    "note": ""
   },
@@ -229,7 +229,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "CREW LIFEVEST",
+   "sub": "CREW",
    "pn": "66601-513",
    "note": ""
   },
@@ -357,7 +357,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "P01202-101",
    "note": ""
   },
@@ -365,7 +365,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "P0723E105P",
    "note": ""
   },
@@ -373,7 +373,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "P0723-103W",
    "note": ""
   },
@@ -381,7 +381,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "P0723E-103W",
    "note": ""
   },
@@ -389,7 +389,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "66601-113",
    "note": ""
   },
@@ -397,7 +397,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "SPARE/PAX LIFE VEST",
+   "sub": "SPARE/PAX",
    "pn": "66601-101",
    "note": ""
   },
@@ -668,41 +668,145 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "",
+   "item": "MANUAL RELEASE TOOL",
    "sub": "",
-   "pn": "",
+   "pn": "995000",
    "note": ""
   },
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "",
-   "sub": "",
-   "pn": "",
+   "item": "DEMO",
+   "sub": "SAFETY BELT",
+   "pn": "1069-5-011-8022",
    "note": ""
   },
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "",
-   "sub": "",
-   "pn": "",
+   "item": "DEMO",
+   "sub": "LIFEVEST",
+   "pn": "P01074-101WD",
    "note": ""
   },
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "",
-   "sub": "",
-   "pn": "",
+   "item": "DEMO",
+   "sub": "OXYGEN MASK",
+   "pn": "289-1001",
    "note": ""
   },
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX",
+   "pn": "P01074-101W",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFEVEST",
+   "sub": "CREW",
+   "pn": "P01074-101WC",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SURVIVAL KIT",
    "sub": "",
-   "pn": "",
+   "pn": "60128-303",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SURVIVAL KIT",
+   "sub": "",
+   "pn": "60128-103",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "ADDITIONAL LIFE RAFT",
+   "sub": "",
+   "pn": "R1900-703",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "ADDITIONAL LIFE RAFT",
+   "sub": "",
+   "pn": "65025-105",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEDICAL KIT",
+   "sub": "",
+   "pn": "6240-28",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEDICAL KIT",
+   "sub": "",
+   "pn": "6240-22",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
+   "pn": "1069-2-011-8022",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "UPK",
+   "sub": "",
+   "pn": "6240-10E",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "EXTENSION SEAT BELT",
+   "pn": "1069-1-011-8022",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "SPARE SEAT BELT Y/C",
+   "pn": "2006-1-511-8022",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFE LINE",
+   "sub": "",
+   "pn": "1086-1-011-8235",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFE LINE",
+   "sub": "",
+   "pn": "505256-401",
    "note": ""
   },
   {
