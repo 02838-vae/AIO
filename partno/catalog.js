@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "22/12/2026 15:45",
+ "updated": "22/12/2026 16:25",
  "rows": [
   {
    "ac": "B787",
@@ -270,7 +270,7 @@ window.PART_CATALOG={
    "cat": "EMERGENCY EQUIPMENT",
    "item": "SEAT BELT",
    "sub": "INFANT SEAT BELT",
-   "pn": "1028-2-021-8003",
+   "pn": "K3",
    "note": ""
   },
   {
@@ -325,7 +325,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "INFANT LIFE VEST",
+   "sub": "INFANT",
    "pn": "P0640-101",
    "note": ""
   },
@@ -333,7 +333,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "INFANT LIFE VEST",
+   "sub": "INFANT",
    "pn": "P0640-103",
    "note": ""
   },
@@ -341,7 +341,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "INFANT LIFE VEST",
+   "sub": "INFANT",
    "pn": "216200-0",
    "note": ""
   },
@@ -349,7 +349,7 @@ window.PART_CATALOG={
    "ac": "B787",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
-   "sub": "INFANT LIFE VEST",
+   "sub": "INFANT",
    "pn": "216203-0",
    "note": ""
   },
@@ -375,14 +375,6 @@ window.PART_CATALOG={
    "item": "LIFEVEST",
    "sub": "SPARE/PAX",
    "pn": "P0723-103W",
-   "note": ""
-  },
-  {
-   "ac": "B787",
-   "cat": "EMERGENCY EQUIPMENT",
-   "item": "LIFEVEST",
-   "sub": "SPARE/PAX",
-   "pn": "P0723E-103W",
    "note": ""
   },
   {
@@ -596,9 +588,41 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE HALON EXTINGUISHER",
+   "sub": "",
+   "pn": "74-20",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
    "item": "PORTABLE OXYGEN CYLINDER",
    "sub": "",
    "pn": "AV2014595-11",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE OXYGEN CYLINDER",
+   "sub": "",
+   "pn": "3552AAADAACXCD",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE OXYGEN CYLINDER",
+   "sub": "",
+   "pn": "9700-C1A-BF23A",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE OXYGEN CYLINDER",
+   "sub": "MASK",
+   "pn": "289-601-248",
    "note": ""
   },
   {
@@ -615,6 +639,38 @@ window.PART_CATALOG={
    "item": "FIRST AID KIT",
    "sub": "",
    "pn": "S6-01-0005-320",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-306",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-312",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "6240-45",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "",
    "note": ""
   },
   {
@@ -685,8 +741,24 @@ window.PART_CATALOG={
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "DEMO",
+   "sub": "SAFETY BELT",
+   "pn": "2010-6-011-2256",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEMO",
    "sub": "LIFEVEST",
    "pn": "P01074-101WD",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEMO",
+   "sub": "LIFEVEST",
+   "pn": "P0723-103WD",
    "note": ""
   },
   {
@@ -709,8 +781,40 @@ window.PART_CATALOG={
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
    "item": "LIFEVEST",
+   "sub": "SPARE/PAX",
+   "pn": "P0723E105P",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFEVEST",
+   "sub": "SPARE/PAX",
+   "pn": "P0723-103W",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFEVEST",
    "sub": "CREW",
    "pn": "P01074-101WC",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFEVEST",
+   "sub": "INFANT",
+   "pn": "P0640-101",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "LIFEVEST",
+   "sub": "INFANT",
+   "pn": "P0640-103",
    "note": ""
   },
   {
@@ -727,6 +831,22 @@ window.PART_CATALOG={
    "item": "SURVIVAL KIT",
    "sub": "",
    "pn": "60128-103",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SURVIVAL KIT",
+   "sub": "",
+   "pn": "60128-101",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SURVIVAL KIT",
+   "sub": "",
+   "pn": "60128-105",
    "note": ""
   },
   {
@@ -764,9 +884,49 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEDICAL KIT",
+   "sub": "",
+   "pn": "6240-25",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
    "item": "SEAT BELT",
    "sub": "INFANT SEAT BELT",
    "pn": "1069-2-011-8022",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
+   "pn": "502761-417-2256",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
+   "pn": "1027-2-011-8011",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
+   "pn": "2010-5-011-2256",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "SEAT BELT",
+   "sub": "INFANT SEAT BELT",
+   "pn": "1028-2-021-8003",
    "note": ""
   },
   {
@@ -807,6 +967,54 @@ window.PART_CATALOG={
    "item": "LIFE LINE",
    "sub": "",
    "pn": "505256-401",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "EMERGENCY EQUIPMENT",
+   "sub": "FIRE CONTAINMENT",
+   "pn": "BAG",
+   "note": "FP-CON-LG-HD"
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "EMERGENCY EQUIPMENT",
+   "sub": "FIRE CONTAINMENT",
+   "pn": "GLOVE",
+   "note": "FP-GLOVE-BMW"
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "CRASH AXE",
+   "sub": "",
+   "pn": "EIS76014-10000",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "ESCAPE ROPE",
+   "sub": "",
+   "pn": "208724-0",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEGAPHONE",
+   "sub": "",
+   "pn": "A12SA",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
    "note": ""
   },
   {
