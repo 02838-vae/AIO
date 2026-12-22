@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "20/12/2026 15:47",
+ "updated": "22/12/2026 14:56",
  "rows": [
   {
    "ac": "B787",
@@ -39,6 +39,54 @@ window.PART_CATALOG={
    "item": "GALLEY EQUIPMENT",
    "sub": "ESPRESSO MAKER",
    "pn": "HFE2007-01",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "CONTAINER",
+   "pn": "UH01-101A1VN",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "CART ASSY - FULL SIZE MEAL",
+   "pn": "CF10-104A1VN",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "CART ASSY - FULL SIZE WASTE",
+   "pn": "CF06-101A1VN",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "CART - HALF",
+   "pn": "CH09-102A1VN",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "OVEN - BOLT",
+   "pn": "BACB30LM4K17",
+   "note": ""
+  },
+  {
+   "ac": "B787",
+   "cat": "GALLEY",
+   "item": "GALLEY EQUIPMENT",
+   "sub": "OVEN - WASHER",
+   "pn": "BACW10AZ4",
    "note": ""
   },
   {
@@ -535,6 +583,134 @@ window.PART_CATALOG={
    "item": "GALLEY EQUIPMENT",
    "sub": "WATER BOILER",
    "pn": "62197-001-001",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE HALON EXTINGUISHER",
+   "sub": "",
+   "pn": "P3APP003010A",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PORTABLE OXYGEN CYLINDER",
+   "sub": "",
+   "pn": "AV2014595-11",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "802300-14",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FIRST AID KIT",
+   "sub": "",
+   "pn": "S6-01-0005-320",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "MEGAPHONE",
+   "sub": "",
+   "pn": "A3-06-1402",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "SYSTEM (INCLUDE BRACKET)",
+   "pn": "P2-07-0001-214",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "ASSY",
+   "pn": "P2-07-0003-001",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "BATTERY",
+   "pn": "P4-01-0021",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "BRACKET",
+   "pn": "P2-07-0004-201",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "FLASHLIGHT",
+   "sub": "SHIELD",
+   "pn": "A1-18-1030",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "",
+   "sub": "",
+   "pn": "",
    "note": ""
   },
   {
