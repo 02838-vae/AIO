@@ -925,6 +925,18 @@
       flex-direction: column;
     }
     .job-no-row { display: flex; gap: 10px; }
+    .exp-toolbar { margin-bottom: 14px; }
+    .exp-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+    .exp-legend span { padding: 3px 9px; border-radius: 6px; }
+    .exp-scroll { max-height: 60vh; overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+    .exp-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; }
+    .exp-table th, .exp-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--border-light); overflow-wrap: anywhere; }
+    .exp-table th { position: sticky; top: 0; background: #e6ecf3; font-size: 12px; text-transform: uppercase; }
+    .exp-table td:last-child { white-space: nowrap; font-weight: 600; text-align: center; }
+    .exp-table th:last-child { text-align: center; }
+    .exp-green { background: #d9f7d9; }
+    .exp-yellow { background: #fff6bf; }
+    .exp-red { background: #ffd9d9; }
     .job-no-field { flex: 1; min-width: 0; }
     .workstep-field { width: 88px; flex-shrink: 0; }
 
@@ -1672,6 +1684,33 @@
           </div>
         </div>
       </header>
+
+      <div class="exp-toolbar">
+        <button type="button" id="chemExpBtn" class="emr-action-btn primary" aria-expanded="false" aria-controls="chemExpCard">
+          <span>&#128197;</span>
+          <span>Bảng EXP hóa chất</span>
+        </button>
+      </div>
+
+      <section class="card hidden" id="chemExpCard">
+        <div class="section-heading">
+          <div class="section-title-group">
+            <span class="section-dot"></span>
+            <h2 class="section-title">Bảng EXP hóa chất</h2>
+          </div>
+          <div class="exp-legend">
+            <span class="exp-green">Còn từ 2 tháng</span>
+            <span class="exp-yellow">Từ 1 đến dưới 2 tháng</span>
+            <span class="exp-red">Dưới 1 tháng / hết hạn</span>
+          </div>
+        </div>
+        <div class="exp-scroll">
+          <table class="exp-table">
+            <thead><tr><th>Description</th><th>Part number</th><th>EXP</th></tr></thead>
+            <tbody id="chemExpBody"></tbody>
+          </table>
+        </div>
+      </section>
 
       <section class="card">
         <div class="section-heading">
@@ -3034,6 +3073,42 @@
 
       return chemItems[0];
     }
+
+    /* ---------------- Bảng EXP hóa chất ---------------- */
+    function parseDmy(text) {
+      const m = String(text || "").trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+      return m ? new Date(+m[3], +m[2] - 1, +m[1]) : null;
+    }
+
+    /* Cộng tháng theo lịch; ngày 31/12 + 2 tháng = ngày cuối tháng 2 */
+    function addMonths(date, months) {
+      const lastDay = new Date(date.getFullYear(), date.getMonth() + months + 1, 0).getDate();
+      return new Date(date.getFullYear(), date.getMonth() + months, Math.min(date.getDate(), lastDay));
+    }
+
+    function renderChemExpTable() {
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const oneMonth = addMonths(today, 1);
+      const twoMonths = addMonths(today, 2);
+      const unique = new Map();
+      EMR_DATA.filter((x) => x.type === "Hóa chất").forEach((x) => unique.set(x.desc + "|" + x.pn + "|" + x.exp, x));
+      const time = (x) => { const d = parseDmy(x.exp); return d ? d.getTime() : Infinity; };
+      document.getElementById("chemExpBody").innerHTML = [...unique.values()]
+        .sort((a, b) => time(a) - time(b) || compareAlphaNumeric(a.pn, b.pn))
+        .map((x) => {
+          const d = parseDmy(x.exp);
+          const color = !d ? "" : d >= twoMonths ? "exp-green" : d >= oneMonth ? "exp-yellow" : "exp-red";
+          return `<tr><td>${esc(x.desc)}</td><td>${esc(x.pn)}</td><td class="${color}">${esc(x.exp || "N/A")}</td></tr>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("chemExpBtn").addEventListener("click", () => {
+      const hidden = document.getElementById("chemExpCard").classList.toggle("hidden");
+      document.getElementById("chemExpBtn").setAttribute("aria-expanded", String(!hidden));
+      if (!hidden) renderChemExpTable();
+    });
 
     function renderEmptyStateIfNeeded() {
       if (!currentExportHtml.trim()) {
