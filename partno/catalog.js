@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "24/12/2026 05:45",
+ "updated": "24/12/2026 19:54",
  "rows": [
   {
    "ac": "B787",
@@ -676,18 +676,18 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "EMERGENCY EQUIPMENT",
-   "sub": "FIRE CONTAINMENT",
-   "pn": "BAG",
-   "note": "FP-CON-LG-HD"
+   "item": "FIRE CONTAINMENT",
+   "sub": "BAG",
+   "pn": "FP-CON-LG-HD",
+   "note": ""
   },
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
-   "item": "EMERGENCY EQUIPMENT",
-   "sub": "FIRE CONTAINMENT",
-   "pn": "GLOVE",
-   "note": "FP-GLOVE-BMW"
+   "item": "FIRE CONTAINMENT",
+   "sub": "GLOVE",
+   "pn": "FP-GLOVE-BMW",
+   "note": ""
   },
   {
    "ac": "A321",
