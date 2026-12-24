@@ -925,7 +925,9 @@
       flex-direction: column;
     }
     .job-no-row { display: flex; gap: 10px; }
-    .exp-toolbar { margin-bottom: 14px; }
+    .exp-toolbar { margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 10px; }
+    #chemEditMsg { margin: 0 0 12px; }
+    #chemEditMsg:empty { display: none; }
     .exp-legend { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
     .exp-legend span { padding: 3px 9px; border-radius: 6px; }
     .exp-scroll { max-height: 60vh; overflow: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
@@ -937,6 +939,17 @@
     .exp-green { background: #d9f7d9; }
     .exp-yellow { background: #fff6bf; }
     .exp-red { background: #ffd9d9; }
+    .edit-table { min-width: 780px; }
+    .edit-table td:nth-child(5) { white-space: nowrap; font-weight: 600; text-align: center; }
+    .edit-table th:nth-child(5) { text-align: center; }
+    .edit-table td:last-child { font-weight: 400; }
+    .edit-table input[type="text"] { min-width: 112px; }
+    .edit-table .emr-action-btn { padding: 5px 10px; font-size: 12.5px; margin: 2px; }
+    .ask-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(5, 8, 20, 0.6); }
+    .ask-box { width: min(420px, 100%); background: #fff; border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-md); }
+    .ask-box p { margin: 0 0 14px; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; }
+    .ask-box input { width: 100%; padding: 9px 11px; margin-bottom: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: inherit; }
+    .ask-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .job-no-field { flex: 1; min-width: 0; }
     .workstep-field { width: 88px; flex-shrink: 0; }
 
@@ -1690,7 +1703,27 @@
           <span>&#128197;</span>
           <span>Bảng EXP hóa chất</span>
         </button>
+        <button type="button" id="chemEditBtn" class="emr-action-btn" aria-expanded="false" aria-controls="chemEditCard">
+          <span>&#9998;</span>
+          <span>Cập nhật hóa chất</span>
+        </button>
       </div>
+
+      <section class="card hidden" id="chemEditCard">
+        <div class="section-heading">
+          <div class="section-title-group">
+            <span class="section-dot"></span>
+            <h2 class="section-title">Cập nhật hóa chất</h2>
+          </div>
+        </div>
+        <div class="status" id="chemEditMsg" role="status"></div>
+        <div class="exp-scroll">
+          <table class="exp-table edit-table">
+            <thead><tr><th>Description</th><th>Part number</th><th>Pickslip</th><th>Serial/Batch No</th><th>EXP</th><th>Update</th></tr></thead>
+            <tbody id="chemEditBody"></tbody>
+          </table>
+        </div>
+      </section>
 
       <section class="card hidden" id="chemExpCard">
         <div class="section-heading">
@@ -3107,8 +3140,220 @@
     document.getElementById("chemExpBtn").addEventListener("click", () => {
       const hidden = document.getElementById("chemExpCard").classList.toggle("hidden");
       document.getElementById("chemExpBtn").setAttribute("aria-expanded", String(!hidden));
-      if (!hidden) renderChemExpTable();
+      if (!hidden) {
+        renderChemExpTable();
+        syncChemData();
+      }
     });
+
+    /* ---------------- Cập nhật hóa chất ---------------- */
+    /* Địa chỉ Web app của Google Apps Script (kết thúc bằng /exec) */
+    const CHEM_API_URL = "https://script.google.com/macros/s/AKfycbwDKJTMxzbG8V5Y4df8fGVfLAKpy9xsqiTFt0ZaqJpH3IopO-5r77_ZPfQ3f_TfHJAtoQ/exec";
+    const CHEM_CACHE_KEY = "emr_chem_cache_v1";
+    let chemPass = "";
+    let chemSyncError = "";
+    let chemSyncing = null;
+
+    const isChemApiReady = () => /^https:\/\//.test(CHEM_API_URL);
+    try { localStorage.removeItem("emr_github_token"); } catch (e) { /* bỏ qua */ }
+
+    /* Đưa dữ liệu từ máy chủ vào EMR_DATA (theo Part number) */
+    function applyChemData(items) {
+      const map = new Map(items.map((i) => [i.pn, i]));
+      EMR_DATA.forEach((x) => {
+        const i = x.type === "Hóa chất" && map.get(x.pn);
+        if (!i) return;
+        x.pickslip = i.pickslip;
+        x.snBatch = i.snBatch;
+        x.exp = i.exp || null;
+      });
+    }
+
+    async function chemRequest(payload) {
+      const options = payload ? { method: "POST", body: JSON.stringify(payload) } : {};
+      const url = CHEM_API_URL + (payload ? "" : "?t=" + Date.now());
+      let data;
+      try {
+        const res = await fetch(url, { cache: "no-store", ...options });
+        data = await res.json();
+      } catch (e) {
+        throw new Error("Không kết nối được máy chủ dữ liệu.");
+      }
+      if (!data.ok) throw new Error(data.error || "Máy chủ báo lỗi.");
+      return data;
+    }
+
+    /* Tải dữ liệu mới nhất; lỗi mạng thì giữ bản đã lưu trên máy */
+    function syncChemData() {
+      if (!isChemApiReady()) return Promise.resolve();
+      if (chemSyncing) return chemSyncing;
+      chemSyncing = chemRequest()
+        .then((data) => {
+          applyChemData(data.items);
+          chemSyncError = "";
+          try { localStorage.setItem(CHEM_CACHE_KEY, JSON.stringify(data.items)); } catch (e) { /* bỏ qua */ }
+        })
+        .catch(() => { chemSyncError = "Chưa tải được dữ liệu mới nhất, đang hiện dữ liệu cũ."; })
+        .finally(() => {
+          chemSyncing = null;
+          if (!document.getElementById("chemExpCard").classList.contains("hidden")) renderChemExpTable();
+          if (!document.getElementById("chemEditCard").classList.contains("hidden") && chemEditing === null) renderChemEditTable();
+        });
+      return chemSyncing;
+    }
+
+    /* Hộp hỏi dùng chung: trả về true/false, hoặc chuỗi đã nhập (null nếu hủy) */
+    function askBox(message, { input = false, yes = "Yes", no = "No" } = {}) {
+      return new Promise((resolve) => {
+        const wrap = document.createElement("div");
+        wrap.className = "ask-overlay";
+        wrap.innerHTML = '<form class="ask-box" role="dialog" aria-modal="true"><p></p>' +
+          (input ? '<input type="password" autocomplete="off" />' : "") +
+          '<div class="ask-actions"><button type="submit" class="emr-action-btn primary"></button><button type="button" class="emr-action-btn"></button></div></form>';
+        wrap.querySelector("p").textContent = message;
+        const [okBtn, noBtn] = wrap.querySelectorAll("button");
+        okBtn.textContent = yes;
+        noBtn.textContent = no;
+        const field = wrap.querySelector("input");
+        const done = (ok) => { wrap.remove(); resolve(input ? (ok ? field.value : null) : ok); };
+        wrap.querySelector("form").addEventListener("submit", (e) => { e.preventDefault(); done(true); });
+        noBtn.addEventListener("click", () => done(false));
+        wrap.addEventListener("keydown", (e) => { if (e.key === "Escape") done(false); });
+        document.body.appendChild(wrap);
+        (field || noBtn).focus();
+      });
+    }
+
+    let chemEditRows = [];
+    let chemEditing = null;
+    let chemSaving = false;
+
+    function chemEditStatus(msg, isError = false) {
+      const el = document.getElementById("chemEditMsg");
+      el.textContent = msg;
+      el.classList.toggle("error", isError);
+    }
+
+    function renderChemEditTable() {
+      const unique = new Map();
+      EMR_DATA.filter((x) => x.type === "Hóa chất").forEach((x) => unique.set([x.desc, x.pn, x.pickslip, x.snBatch, x.exp].join("|"), x));
+      chemEditRows = [...unique.values()].sort((a, b) => compareAlphaNumeric(a.desc, b.desc) || compareAlphaNumeric(a.pn, b.pn));
+      document.getElementById("chemEditBody").innerHTML = chemEditRows.map((x, i) => {
+        const editing = i === chemEditing;
+        const pick = editing ? '<input type="text" id="editPickslip" inputmode="numeric" placeholder="Dãy số" autocomplete="off" />' : esc(x.pickslip);
+        const sn = editing ? '<input type="text" id="editSnBatch" placeholder="Serial/Batch" autocomplete="off" />' : esc(x.snBatch);
+        const exp = editing ? '<input type="text" id="editExp" placeholder="dd/mm/yyyy" autocomplete="off" />' : esc(x.exp || "N/A");
+        const cancel = editing ? '<button type="button" class="emr-action-btn" data-cancel>Hủy</button>' : "";
+        return `<tr><td>${esc(x.desc)}</td><td>${esc(x.pn)}</td><td>${pick}</td><td>${sn}</td><td>${exp}</td>` +
+          `<td><button type="button" class="emr-action-btn primary" data-row="${i}">Update</button>${cancel}</td></tr>`;
+      }).join("");
+    }
+
+    function closeChemEdit() {
+      document.getElementById("chemEditCard").classList.add("hidden");
+      document.getElementById("chemEditBtn").setAttribute("aria-expanded", "false");
+      chemEditing = null;
+      chemPass = "";
+      chemEditStatus("");
+    }
+
+    async function submitChemUpdate() {
+      const old = chemEditRows[chemEditing];
+      const pickslip = document.getElementById("editPickslip").value.trim();
+      const snBatch = document.getElementById("editSnBatch").value.trim().toUpperCase();
+      const rawExp = document.getElementById("editExp").value.trim();
+      let exp = "";
+      let expOk = true;
+      /* Hóa chất vốn không có EXP thì được để trống */
+      if (rawExp || old.exp) {
+        const check = parseAndValidateExp(rawExp);
+        expOk = check.ok;
+        if (check.ok) {
+          const [d, m, y] = check.value.split(/[\/-]/);
+          const month = /^\d+$/.test(m) ? +m : MONTHS_MAP[m] + 1;
+          exp = `${d}/${pad2(month)}/${y.length === 2 ? (+y >= 70 ? "19" : "20") + y : y}`;
+        }
+      }
+      if (!/^\d{1,20}$/.test(pickslip) || !expOk) {
+        chemEditStatus("Nhập pickslip/EXP không đúng", true);
+        return;
+      }
+      if (!/^[A-Z0-9][A-Z0-9 .\/_-]{0,59}$/.test(snBatch)) {
+        chemEditStatus("Nhập Serial/Batch No không đúng", true);
+        return;
+      }
+
+      chemSaving = true;
+      chemEditStatus("");
+      try {
+        if (!(await askBox(`Bạn có chắc chắn thay đổi dữ liệu ${old.desc} (${old.pn}) này không?`))) {
+          chemEditing = null;
+          renderChemEditTable();
+          return;
+        }
+        chemEditStatus("Đang lưu dữ liệu...");
+        await chemRequest({ action: "update", pass: chemPass, pn: old.pn, desc: old.desc, pickslip, snBatch, exp });
+        /* Lượt tải đang chạy dở có thể mang dữ liệu cũ: đợi xong rồi mới áp giá trị mới */
+        await chemSyncing;
+        applyChemData([{ pn: old.pn, pickslip, snBatch, exp }]);
+        chemEditing = null;
+        renderChemEditTable();
+        if (!document.getElementById("chemExpCard").classList.contains("hidden")) renderChemExpTable();
+        chemEditStatus(`Đã cập nhật ${old.desc} (${old.pn}).`);
+        syncChemData();
+      } catch (e) {
+        chemEditStatus(e.message, true);
+      } finally {
+        chemSaving = false;
+      }
+    }
+
+    document.getElementById("chemEditBtn").addEventListener("click", async () => {
+      if (!document.getElementById("chemEditCard").classList.contains("hidden")) {
+        if (!chemSaving) closeChemEdit();
+        return;
+      }
+      if (!isChemApiReady()) {
+        await askBox("Chưa cấu hình địa chỉ máy chủ dữ liệu (CHEM_API_URL).", { yes: "OK", no: "Đóng" });
+        return;
+      }
+      const pass = await askBox("Nhập pass", { input: true, yes: "Vào", no: "Hủy" });
+      if (pass === null) return;
+      const btn = document.getElementById("chemEditBtn");
+      btn.disabled = true;
+      try {
+        await chemRequest({ action: "login", pass });
+        await syncChemData();
+      } catch (e) {
+        await askBox(e.message, { yes: "OK", no: "Đóng" });
+        return;
+      } finally {
+        btn.disabled = false;
+      }
+      chemPass = pass;
+      document.getElementById("chemEditCard").classList.remove("hidden");
+      btn.setAttribute("aria-expanded", "true");
+      renderChemEditTable();
+      chemEditStatus(chemSyncError, !!chemSyncError);
+    });
+
+    document.getElementById("chemEditBody").addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || chemSaving) return;
+      if (btn.hasAttribute("data-cancel")) {
+        chemEditing = null;
+      } else if (+btn.dataset.row === chemEditing) {
+        submitChemUpdate();
+        return;
+      } else {
+        chemEditing = +btn.dataset.row;
+      }
+      chemEditStatus("");
+      renderChemEditTable();
+    });
+
+    /* Về trang chủ thì khóa lại */
+    document.getElementById("backToLampBtn").addEventListener("click", closeChemEdit);
 
     function renderEmptyStateIfNeeded() {
       if (!currentExportHtml.trim()) {
@@ -3957,6 +4202,14 @@
     renderEmptyStateIfNeeded();
     renderEmrForm();
   
+    /* Dữ liệu hóa chất: dùng bản đã lưu trước, rồi tải bản mới nhất */
+    if (isChemApiReady()) {
+      try { applyChemData(JSON.parse(localStorage.getItem(CHEM_CACHE_KEY)) || []); } catch (e) { /* bỏ qua */ }
+      syncChemData();
+      document.getElementById("enterEmrBtn").addEventListener("click", syncChemData);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) syncChemData(); });
+    }
+
     /* Service worker: cache ảnh lần sau mở là có ngay */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
