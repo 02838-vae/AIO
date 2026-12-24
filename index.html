@@ -924,6 +924,9 @@
       display: flex;
       flex-direction: column;
     }
+    .job-no-row { display: flex; gap: 10px; }
+    .job-no-field { flex: 1; min-width: 0; }
+    .workstep-field { width: 88px; flex-shrink: 0; }
 
     .emr-label {
       display: block;
@@ -1694,8 +1697,16 @@
           </div>
 
           <div id="jobNoWrapper" class="field-group">
-            <label class="emr-label" for="jobNoInput" id="jobNoLabel">Số Task / WO</label>
-            <input type="text" id="jobNoInput" placeholder="Chọn Task / Workorder trước" autocomplete="off" disabled />
+            <div class="job-no-row">
+              <div class="field-group job-no-field">
+                <label class="emr-label" for="jobNoInput" id="jobNoLabel">Số Task / WO</label>
+                <input type="text" id="jobNoInput" placeholder="Chọn Task / Workorder trước" autocomplete="off" disabled />
+              </div>
+              <div id="workstepWrapper" class="field-group workstep-field hidden">
+                <label class="emr-label" for="workstepInput">Workstep</label>
+                <input type="text" id="workstepInput" placeholder="1" inputmode="numeric" autocomplete="off" />
+              </div>
+            </div>
           </div>
 
           <div class="field-group">
@@ -3338,6 +3349,13 @@
       return expDate < today;
     }
 
+    /* true khi người dùng đã chọn/nhập lại tool hoặc hóa chất kể từ lần Xuất trước */
+    let itemChanged = true;
+    ["typeSelect", "refPnSelect", "pnSelect", "toolSnInput", "expInput"].forEach((id) => {
+      const el = document.getElementById(id);
+      ["input", "change"].forEach((evt) => el.addEventListener(evt, () => { itemChanged = true; }));
+    });
+
     function exportEntry() {
       const typeVal = document.getElementById("typeSelect").value;
       const refVal = document.getElementById("refPnSelect").value;
@@ -3349,6 +3367,15 @@
       const jobHdr = readJobHeader();
       if (jobHdr.error) {
         setStatus(jobHdr.error, true);
+        return;
+      }
+
+      /* Chỉ đổi Task / WO / Workstep: cập nhật đầu form và thời gian, không thêm vật tư */
+      if (!itemChanged && (chemEntries.length || toolEntries.length)) {
+        lastJobHeader = jobHdr;
+        renderEmrForm();
+        emrfMsg("", false);
+        setStatus("Đã cập nhật thông tin và thời gian trên form (không thêm tool / hóa chất).", false);
         return;
       }
 
@@ -3403,6 +3430,7 @@
       }
 
       setStatus("", false);
+      itemChanged = false;
       lastJobHeader = jobHdr;
       loadHtml2canvas().catch(() => {});
       renderOutputTables();
@@ -3554,6 +3582,8 @@
         input.placeholder = "Chọn Task / Workorder trước";
       }
       input.value = "";
+      document.getElementById("workstepWrapper").classList.toggle("hidden", mode !== "Workorder");
+      document.getElementById("workstepInput").value = "";
     }
 
     function readJobHeader() {
@@ -3563,15 +3593,23 @@
       if (!mode) return { error: "Vui lòng chọn Task hoặc Workorder." };
       const num = document.getElementById("jobNoInput").value.trim();
       if (!num) return { error: mode === "Task" ? "Vui lòng nhập số Task." : "Vui lòng nhập số WO." };
-      return { vae, mode, num };
+      let workstep = "1";
+      if (mode === "Workorder") {
+        workstep = document.getElementById("workstepInput").value.trim() || "1";
+        if (!/^[1-9]\d*$/.test(workstep)) return { error: "Nhập không đúng Workstep" };
+      }
+      return { vae, mode, num, workstep };
     }
 
     /* ---------------- Form Event Material & Tools Report ---------------- */
     const EMR_LOGO_SRC = "data:image/jpeg;base64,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";
     const EMR_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+    /* Thời gian in trên form = giờ hiện tại trừ 7 tiếng */
+    const EMR_TIME_OFFSET_HOURS = -7;
+
     function emrStamp() {
-      const d = new Date();
+      const d = new Date(Date.now() + EMR_TIME_OFFSET_HOURS * 60 * 60 * 1000);
       return {
         date: pad2(d.getDate()) + "." + EMR_MONTHS[d.getMonth()] + "." + d.getFullYear(),
         time: pad2(d.getHours()) + ":" + pad2(d.getMinutes())
@@ -3622,7 +3660,7 @@
             <colgroup><col style="width:21%"><col style="width:31%"><col style="width:8%"><col style="width:16%"><col style="width:24%"></colgroup>
             <thead>
               <tr><th class="g l" colspan="3">${esc(requestLine)}</th><th class="g">Pickslip</th><th class="g"></th></tr>
-              <tr><th class="g l" colspan="5">Work Step 1</th></tr>
+              <tr><th class="g l" colspan="5">Work Step ${esc(h.workstep)}</th></tr>
               <tr class="sh"><th>Partnumber</th><th>Description</th><th>QTY</th><th>Number</th><th>Serial / Batch Number</th></tr>
             </thead>
             <tbody>${chemRows}</tbody>
