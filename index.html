@@ -3242,7 +3242,7 @@
         const editing = i === chemEditing;
         const pick = editing ? '<input type="text" id="editPickslip" inputmode="numeric" placeholder="Dãy số" autocomplete="off" />' : esc(x.pickslip);
         const sn = editing ? '<input type="text" id="editSnBatch" placeholder="Serial/Batch" autocomplete="off" />' : esc(x.snBatch);
-        const exp = editing ? '<input type="text" id="editExp" placeholder="dd/mm/yyyy" autocomplete="off" />' : esc(x.exp || "N/A");
+        const exp = editing && x.exp ? '<input type="text" id="editExp" placeholder="dd/mm/yyyy" autocomplete="off" />' : esc(x.exp || "N/A");
         const cancel = editing ? '<button type="button" class="emr-action-btn" data-cancel>Hủy</button>' : "";
         return `<tr><td>${esc(x.desc)}</td><td>${esc(x.pn)}</td><td>${pick}</td><td>${sn}</td><td>${exp}</td>` +
           `<td><button type="button" class="emr-action-btn primary" data-row="${i}">Update</button>${cancel}</td></tr>`;
@@ -3261,11 +3261,11 @@
       const old = chemEditRows[chemEditing];
       const pickslip = document.getElementById("editPickslip").value.trim();
       const snBatch = document.getElementById("editSnBatch").value.trim().toUpperCase();
-      const rawExp = document.getElementById("editExp").value.trim();
+      /* Hóa chất có EXP là N/A: không có ô nhập, giữ nguyên N/A */
+      const rawExp = old.exp ? document.getElementById("editExp").value.trim() : "";
       let exp = "";
       let expOk = true;
-      /* Hóa chất vốn không có EXP thì được để trống */
-      if (rawExp || old.exp) {
+      if (old.exp) {
         const check = parseAndValidateExp(rawExp);
         expOk = check.ok;
         if (check.ok) {
