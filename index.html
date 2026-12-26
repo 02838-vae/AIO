@@ -587,6 +587,23 @@
       top: 73.5%;
       transform: translate(-50%, -50%);
     }
+    /* Nút AFTER CHECK REPORT - đặt giữa, phía trên tivi */
+    #enterAfterBtn {
+      left: 50%;
+      top: 21%;
+      transform: translate(-50%, -50%);
+    }
+    @media (max-aspect-ratio: 13/10) {
+      .stage-panel.tv-portal #enterAfterBtn {
+        left: auto;
+        top: auto;
+        transform: none;
+        flex: 0 1 calc(50% - 9px);
+        position: relative;
+      }
+    }
+    #after-check-app { display: none; min-height: 100vh; padding: 28px 16px 48px; background: linear-gradient(180deg, #e6ecf3 0%, var(--bg-page) 100%); }
+    #after-check-app.visible { display: block; }
     /* =====================================================================
        TRA CỨU PART NUMBER - phong cách vintage / giấy cổ
        ===================================================================== */
@@ -1634,6 +1651,11 @@
           <span class="btn-spinner" aria-hidden="true"></span>
           <span class="btn-label">Tra cứu Part number</span>
         </button>
+        <button type="button" id="enterAfterBtn" class="tv-btn">
+          <span class="btn-glow" aria-hidden="true"></span>
+          <span class="btn-spinner" aria-hidden="true"></span>
+          <span class="btn-label">AFTER CHECK REPORT</span>
+        </button>
       </div>
     </div>
 
@@ -1902,6 +1924,24 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- TRANG AFTER CHECK REPORT -->
+  <div id="after-check-app" aria-label="After Check Report">
+    <div class="container">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
+        <button type="button" id="afterBackToHomeBtn" class="homepage-nav-btn">&#8962; Homepage</button>
+      </div>
+      <section class="card">
+        <div class="section-heading">
+          <div class="section-title-group">
+            <span class="section-dot"></span>
+            <h2 class="section-title">AFTER CHECK REPORT</h2>
+          </div>
+        </div>
+        <p>Trang đang được xây dựng.</p>
+      </section>
     </div>
   </div>
 
@@ -3354,6 +3394,43 @@
 
     /* Về trang chủ thì khóa lại */
     document.getElementById("backToLampBtn").addEventListener("click", closeChemEdit);
+
+    /* ---------------- AFTER CHECK REPORT: pass kiểm tra ở máy chủ, giống Cập nhật hóa chất ---------------- */
+    (function initAfterCheck() {
+      const btn = document.getElementById("enterAfterBtn");
+      const app = document.getElementById("after-check-app");
+      const overlay = document.getElementById("lamp-intro-overlay");
+      let asking = false;
+
+      btn.addEventListener("click", async () => {
+        if (asking) return;
+        asking = true;
+        try {
+          const pass = await askBox("Nhập pass", { input: true, yes: "Vào", no: "Hủy" });
+          if (pass === null) return;
+          btn.classList.add("is-loading");
+          await chemRequest({ action: "loginAfter", pass });
+          /* Trong lúc chờ, phiên có thể đã hết hạn hoặc người dùng đã tắt đèn */
+          if (btn.closest(".stage-hidden") || overlay.classList.contains("fade-out")) return;
+          overlay.classList.add("fade-out");
+          app.classList.add("visible");
+          window.scrollTo({ top: 0, behavior: "instant" });
+        } catch (e) {
+          await askBox(e.message, { yes: "OK", no: "Đóng" });
+        } finally {
+          btn.classList.remove("is-loading");
+          asking = false;
+        }
+      });
+
+      document.getElementById("afterBackToHomeBtn").addEventListener("click", () => {
+        document.getElementById("backToLampBtn").click();
+      });
+      /* Màn hình chính hiện lại (Homepage hoặc hết phiên) thì đóng trang này */
+      new MutationObserver(() => {
+        if (!overlay.classList.contains("fade-out")) app.classList.remove("visible");
+      }).observe(overlay, { attributes: true, attributeFilter: ["class"] });
+    })();
 
     function renderEmptyStateIfNeeded() {
       if (!currentExportHtml.trim()) {
