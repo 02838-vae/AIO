@@ -3693,7 +3693,6 @@
         setTimeout(() => URL.revokeObjectURL(link.href), 10000);
       }
 
-      const regName = () => $("acReg").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
 
       /* dd/mm/yyyy (cho gõ d/m/yyyy), ngày phải tồn tại */
       function readDate(id) {
@@ -3864,6 +3863,26 @@
         merges.forEach((m) => sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n))));
       }
 
+      /* Canh giữa tiêu đề các mục I - V */
+      function centerTitles(sheet) {
+        for (let r = 1; r <= sheet.rowCount; r++) {
+          if (!/^(I|II|III|IV|V)\.$/.test(String(sheet.getCell(r, 1).value || "").trim())) continue;
+          [1, 2].forEach((c) => {
+            const cell = sheet.getCell(r, c);
+            cell.style = { ...cell.style, alignment: { ...cell.style.alignment, horizontal: "center", vertical: "middle", indent: 0 } };
+          });
+        }
+      }
+
+      /* Tên file: A284 - AFTER CHECK REPORT - CHECK A04 (08.12.2026).
+         Tên file không được chứa dấu "/" nên ngày viết bằng dấu chấm. */
+      function reportName(reg, check, from, to) {
+        const day = (d) => d.text.replace(/\//g, ".");
+        const period = from.text === to.text ? day(from) : `${day(from)} - ${day(to)}`;
+        const clean = (t) => t.replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
+        return `${clean(reg)} - AFTER CHECK REPORT - CHECK ${clean(check.replace(/^CHECK\b[\s:]*/, ""))} (${period}).xlsx`;
+      }
+
       async function exportReport() {
         const reg = $("acReg").value.trim().toUpperCase();
         const check = $("acCheck").value.trim().toUpperCase();
@@ -3891,7 +3910,8 @@
         });
         fillSheet(staff, staffRows, 5, 5, "[h]:mm");
         fillFindings(report, hasFinding === "yes" ? findings : []);
-        await download(book, `AFTER CHECK REPORT ${regName()}.xlsx`);
+        centerTitles(report);
+        await download(book, reportName(reg, check, from, to));
       }
 
       $("acExport").addEventListener("click", async () => {
