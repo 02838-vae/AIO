@@ -604,6 +604,15 @@
     }
     #after-check-app { display: none; min-height: 100vh; padding: 28px 16px 48px; background: linear-gradient(180deg, #e6ecf3 0%, var(--bg-page) 100%); }
     #after-check-app.visible { display: block; }
+    .ac-field { margin-bottom: 14px; max-width: 520px; }
+    .ac-title { margin: 22px 0 8px; font-size: 15px; }
+    .ac-hint { margin: 8px 0; font-size: 13px; }
+    #acVaeList { width: 100%; padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 13px/1.5 monospace; }
+    .ac-table { min-width: 860px; }
+    .ac-table td { border-right: 1px solid var(--border-light); height: 31px; font-weight: 400; }
+    .ac-table td.bad { background: #ffd9d9; }
+    #after-check-app #acClear { margin-top: 8px; }
+    #acMsg:empty { display: none; }
     /* =====================================================================
        TRA CỨU PART NUMBER - phong cách vintage / giấy cổ
        ===================================================================== */
@@ -1940,7 +1949,38 @@
             <h2 class="section-title">AFTER CHECK REPORT</h2>
           </div>
         </div>
-        <p>Trang đang được xây dựng.</p>
+        <div class="field-group ac-field">
+          <label class="emr-label" for="acReg">A/C Reg :</label>
+          <input type="text" id="acReg" placeholder="Ví dụ: A618" autocomplete="off" />
+        </div>
+        <div class="field-group ac-field">
+          <label class="emr-label" for="acCheck">CHECK TYPE :</label>
+          <input type="text" id="acCheck" placeholder="Ví dụ: C01,C02,C04" autocomplete="off" />
+        </div>
+
+        <h3 class="ac-title">Tổng giờ công thực hiện</h3>
+        <p class="ac-hint">Lọc giờ công các mã VAE từ APN 1225 theo danh sách:</p>
+        <textarea id="acVaeList" rows="4" readonly></textarea>
+        <button type="button" id="acCopyVae" class="emr-action-btn">Copy danh sách</button>
+
+        <p class="ac-hint">Bấm vào ô đầu tiên của bảng rồi dán (Ctrl+V) dữ liệu copy từ APN 1225, nên copy cả dòng tiêu đề.</p>
+        <div class="exp-scroll">
+          <table class="exp-table ac-table">
+            <thead><tr></tr></thead>
+            <tbody id="acBody"></tbody>
+          </table>
+        </div>
+        <button type="button" id="acClear" class="emr-action-btn">Xóa bảng</button>
+        <div id="acSummary" class="ac-hint"></div>
+
+        <h3 class="ac-title">Xuất báo cáo</h3>
+        <div class="field-group ac-field">
+          <label class="emr-label" for="acTemplate">File mẫu AFTER_CHECK_REPORT.xlsx (chỉ cần chọn 1 lần trên máy này)</label>
+          <input type="file" id="acTemplate" accept=".xlsx" />
+          <span id="acTemplateName" class="ac-hint"></span>
+        </div>
+        <button type="button" id="acExport" class="emr-action-btn primary">Xuất file Excel</button>
+        <div class="status" id="acMsg" role="status"></div>
       </section>
     </div>
   </div>
@@ -3409,9 +3449,11 @@
           const pass = await askBox("Nhập pass", { input: true, yes: "Vào", no: "Hủy" });
           if (pass === null) return;
           btn.classList.add("is-loading");
-          await chemRequest({ action: "loginAfter", pass });
+          const data = await chemRequest({ action: "loginAfter", pass });
           /* Trong lúc chờ, phiên có thể đã hết hạn hoặc người dùng đã tắt đèn */
           if (btn.closest(".stage-hidden") || overlay.classList.contains("fade-out")) return;
+          document.getElementById("acVaeList").value = data.vae || "";
+          document.getElementById("acVaeList").placeholder = "Chưa có danh sách: hãy cập nhật Code.gs và triển khai phiên bản mới.";
           overlay.classList.add("fade-out");
           app.classList.add("visible");
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -3430,6 +3472,237 @@
       new MutationObserver(() => {
         if (!overlay.classList.contains("fade-out")) app.classList.remove("visible");
       }).observe(overlay, { attributes: true, attributeFilter: ["class"] });
+    })();
+
+    /* ---------------- AFTER CHECK REPORT: giờ công + xuất Excel theo mẫu ---------------- */
+    (function initAfterReport() {
+      const $ = (id) => document.getElementById(id);
+      const COLS = ["MÃ ID", "Lastname", "Firstname", "Tổ", "End Date", "Event Description", "Prod. MHR", "A/C"];
+      const TEMPLATE_KEY = "emr_after_template_v1";
+      const EXCELJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
+      const body = $("acBody");
+      let template = null;
+
+      const status = (msg, isError = false) => {
+        $("acMsg").textContent = msg;
+        $("acMsg").classList.toggle("error", isError);
+      };
+
+      function renderRows(rows) {
+        const list = rows.length ? rows : Array.from({ length: 8 }, () => Array(COLS.length).fill(""));
+        body.innerHTML = list.map((r) => "<tr>" + r.map((v) => `<td contenteditable="true">${esc(v)}</td>`).join("") + "</tr>").join("");
+        summarize();
+      }
+
+      /* Đọc dữ liệu dán từ Excel / AMOS: cột cách nhau bằng Tab, ô nhiều dòng nằm trong dấu " */
+      function parseTsv(text) {
+        const rows = [[]];
+        let cell = "", quoted = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (quoted) {
+            if (c !== '"') cell += c;
+            else if (text[i + 1] === '"') { cell += '"'; i++; }
+            else quoted = false;
+          } else if (c === '"' && !cell) quoted = true;
+          else if (c === "\t" || c === "\n") {
+            rows[rows.length - 1].push(cell.trim());
+            cell = "";
+            if (c === "\n") rows.push([]);
+          } else if (c !== "\r") cell += c;
+        }
+        rows[rows.length - 1].push(cell.trim());
+        return rows.filter((r) => r.some(Boolean));
+      }
+
+      const norm = (t) => t.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+
+      /* Xếp dữ liệu đúng 8 cột: theo dòng tiêu đề nếu có, nếu không thì lấy từ cột chứa mã VAE */
+      function mapRows(rows) {
+        if (!rows.length) return null;
+        const head = rows[0].map(norm);
+        const index = COLS.map((c) => head.indexOf(norm(c)));
+        if (index[0] >= 0 && index[6] >= 0) return rows.slice(1).map((r) => index.map((i) => (i >= 0 ? r[i] || "" : "")));
+        const start = rows[0].findIndex((v) => /^VAE\w+$/i.test(v));
+        return start < 0 ? null : rows.map((r) => COLS.map((_, i) => r[start + i] || ""));
+      }
+
+      /* 1,5 hoặc 1.5 (giờ), hoặc 1:30 (giờ:phút) */
+      function parseHours(text) {
+        const t = String(text).trim();
+        const hm = t.match(/^(\d+):([0-5]\d)$/);
+        if (hm) return +hm[1] + +hm[2] / 60;
+        return /^\d+([.,]\d+)?$/.test(t) ? Number(t.replace(",", ".")) : NaN;
+      }
+
+      function readRows() {
+        return Array.from(body.rows)
+          .map((tr) => ({ tr, v: Array.from(tr.cells, (td) => td.textContent.trim()) }))
+          .filter((r) => r.v.some(Boolean));
+      }
+
+      function totals(rows) {
+        const people = new Map();
+        rows.forEach(({ v }) => {
+          const id = v[0].toUpperCase();
+          const p = people.get(id) || { id, name: (v[1] + " " + v[2]).trim(), team: v[3], hours: 0 };
+          p.hours += parseHours(v[6]) || 0;
+          people.set(id, p);
+        });
+        return [...people.values()].sort((a, b) => compareAlphaNumeric(a.id, b.id));
+      }
+
+      function summarize() {
+        const rows = readRows();
+        Array.from(body.querySelectorAll("td.bad")).forEach((td) => td.classList.remove("bad"));
+        let bad = 0;
+        rows.forEach(({ tr, v }) => {
+          if (!v[0]) { tr.cells[0].classList.add("bad"); bad++; }
+          if (Number.isNaN(parseHours(v[6]))) { tr.cells[6].classList.add("bad"); bad++; }
+        });
+        if (!rows.length) { $("acSummary").textContent = ""; return bad; }
+        const people = totals(rows);
+        const sum = people.reduce((n, p) => n + p.hours, 0);
+        const known = new Set($("acVaeList").value.toUpperCase().split(/[;\s]+/).filter(Boolean));
+        const outside = known.size ? people.filter((p) => p.id && !known.has(p.id)).map((p) => p.id) : [];
+        const reg = $("acReg").value.trim().toUpperCase();
+        const otherAc = reg && rows.some(({ v }) => v[7] && !v[7].toUpperCase().includes(reg));
+        $("acSummary").textContent = `${rows.length} dòng, ${people.length} người, tổng ${sum.toFixed(2)} giờ công.` +
+          (bad ? ` Có ${bad} ô sai (tô đỏ).` : "") +
+          (outside.length ? ` Mã ngoài danh sách: ${outside.join(", ")}.` : "") +
+          (otherAc ? ` Lưu ý: có dòng A/C khác ${reg}.` : "");
+        return bad;
+      }
+
+      body.addEventListener("paste", (e) => {
+        const text = e.clipboardData.getData("text/plain");
+        if (!/[\t\n]/.test(text.trim())) return; /* dán 1 ô: để trình duyệt tự xử lý */
+        e.preventDefault();
+        const rows = mapRows(parseTsv(text));
+        if (!rows || !rows.length) { status("Không nhận ra dữ liệu: cần có cột mã VAE. Hãy copy cả dòng tiêu đề.", true); return; }
+        status("");
+        renderRows(rows);
+      });
+      body.addEventListener("input", summarize);
+      $("acReg").addEventListener("input", summarize);
+      $("acClear").addEventListener("click", () => { renderRows([]); status(""); });
+
+      $("acCopyVae").addEventListener("click", async () => {
+        const area = $("acVaeList");
+        try {
+          await navigator.clipboard.writeText(area.value);
+        } catch (e) {
+          area.select();
+          document.execCommand("copy");
+        }
+        status("Đã copy danh sách mã VAE.");
+      });
+
+      /* File mẫu chỉ lưu trên máy người dùng, không đưa lên web */
+      try { template = JSON.parse(localStorage.getItem(TEMPLATE_KEY)); } catch (e) { /* bỏ qua */ }
+      const showTemplate = () => { $("acTemplateName").textContent = template ? "Đang dùng: " + template.name : "Chưa có file mẫu."; };
+      $("acTemplate").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          template = { name: file.name, data: reader.result.split(",")[1] };
+          try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(template)); } catch (err) { /* bỏ qua */ }
+          showTemplate();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function loadExcelJs() {
+        if (window.ExcelJS) return Promise.resolve();
+        return new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = EXCELJS_URL;
+          script.onload = resolve;
+          script.onerror = () => { script.remove(); reject(new Error("Không tải được thư viện Excel, hãy kiểm tra mạng.")); };
+          document.head.appendChild(script);
+        });
+      }
+
+      /* Thay phần sau dấu ":" và giữ nguyên định dạng nhãn */
+      function setAfterColon(cell, value) {
+        const parts = cell.value && cell.value.richText;
+        if (!parts) {
+          cell.value = String(cell.value || "").split(":")[0] + ": " + value;
+          return;
+        }
+        const out = [];
+        for (let i = 0; i < parts.length; i++) {
+          const at = parts[i].text.indexOf(":");
+          if (at < 0) { out.push(parts[i]); continue; }
+          out.push({ ...parts[i], text: parts[i].text.slice(0, at + 1) });
+          out.push({ ...(parts[i + 1] || parts[i]), text: " " + value });
+          break;
+        }
+        cell.value = { richText: out };
+      }
+
+      /* Ghi bảng từ dòng 2; dòng vượt quá mẫu thì chép định dạng của dòng 2 */
+      function fillSheet(sheet, rows, width, hoursCol) {
+        for (let r = 2; r <= Math.max(sheet.rowCount, rows.length + 1); r++) {
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cell.value = rows[r - 2] ? rows[r - 2][c - 1] : null;
+            if (rows[r - 2]) {
+              cell.style = { ...sheet.getCell(2, c).style };
+              if (c === hoursCol) cell.numFmt = "0.00";
+            }
+          }
+        }
+      }
+
+      async function exportReport() {
+        const reg = $("acReg").value.trim().toUpperCase();
+        const check = $("acCheck").value.trim().toUpperCase();
+        const rows = readRows();
+        if (!reg || !check) throw new Error("Hãy nhập A/C Reg và CHECK TYPE.");
+        if (!rows.length) throw new Error("Bảng giờ công đang trống.");
+        if (summarize()) throw new Error("Bảng giờ công còn ô sai (tô đỏ).");
+        if (!template) throw new Error("Hãy chọn file mẫu AFTER_CHECK_REPORT.xlsx.");
+        await loadExcelJs();
+        const book = new window.ExcelJS.Workbook();
+        try {
+          await book.xlsx.load(Uint8Array.from(atob(template.data), (c) => c.charCodeAt(0)).buffer);
+        } catch (e) {
+          throw new Error("Không đọc được file mẫu, hãy chọn lại file .xlsx.");
+        }
+        const report = book.getWorksheet("After Check Report CI-F20");
+        const staff = book.getWorksheet("Danh sách NVKT thực hiện check");
+        const hours = book.getWorksheet("Tổng giờ công thực hiện");
+        if (!report || !staff || !hours) throw new Error("File mẫu không đúng: thiếu sheet.");
+        setAfterColon(report.getCell("A3"), reg);
+        setAfterColon(report.getCell("C3"), check);
+        fillSheet(hours, rows.map(({ v }, i) => [i + 1, ...v.slice(0, 6), parseHours(v[6]), v[7]]), 9, 8);
+        fillSheet(staff, totals(rows).map((p, i) => [i + 1, p.name, p.id, p.team, p.hours]), 5, 5);
+        const blob = new Blob([await book.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `AFTER CHECK REPORT ${reg.replace(/[^A-Z0-9-]/g, "")}.xlsx`;
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+      }
+
+      $("acExport").addEventListener("click", async () => {
+        $("acExport").disabled = true;
+        status("Đang tạo file...");
+        try {
+          await exportReport();
+          status("Đã xuất file Excel.");
+        } catch (e) {
+          status(e.message, true);
+        } finally {
+          $("acExport").disabled = false;
+        }
+      });
+
+      $("acBody").closest("table").tHead.rows[0].innerHTML = COLS.map((c) => `<th>${esc(c)}</th>`).join("");
+      showTemplate();
+      renderRows([]);
     })();
 
     function renderEmptyStateIfNeeded() {
