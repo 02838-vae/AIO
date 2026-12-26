@@ -611,8 +611,7 @@
     .ac-paste-label { display: block; font-weight: 600; }
     #acPaste, #acFindings { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
     .ac-add-table { min-width: 720px; } .ac-add-table td:nth-child(1), .ac-add-table td:nth-child(2), .ac-add-table td:nth-child(4), .ac-add-table th { white-space: nowrap; overflow-wrap: normal; }
-    .ac-add-table input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; cursor: pointer; }
-    .ac-add-table input[type="text"] { width: 92px; margin-left: 8px; text-transform: uppercase; }
+        .ac-add-table input[type="text"] { width: 92px; text-transform: uppercase; }
     .ac-add-table input.bad { border-color: #c0392b; background: #ffd9d9; }
     .ac-range { display: flex; align-items: center; gap: 10px; }
     .ac-range input { flex: 1; min-width: 0; }
@@ -1994,7 +1993,7 @@
         <div id="acFindSummary" class="ac-hint" role="status"></div>
 
         <div id="acAddBox" class="hidden">
-          <div class="ac-hint ac-paste-label" id="acAddTitle">ADD raise mới? :</div>
+          <div class="ac-hint ac-paste-label" id="acAddTitle">ADD raise mới :</div>
           <div class="exp-scroll" id="acAddList">
             <table class="exp-table ac-add-table">
               <thead><tr><th>Seq. No</th><th>W/O</th><th>Description</th><th>Status</th><th>ADD raise mới</th></tr></thead>
@@ -3737,26 +3736,26 @@
 
       /* Lựa chọn ADD raise mới theo từng W/O: giữ nguyên khi dán lại */
       const picks = new Map();
-      /* Finding có tiêu đề "ADD Cxxx" được tích sẵn kèm số ADD */
+      /* Finding có tiêu đề "ADD Cxxx" được điền sẵn số ADD */
       const pick = (x) => {
-        if (!picks.has(x.wo)) picks.set(x.wo, { on: !!x.add, no: x.add });
+        if (!picks.has(x.wo)) picks.set(x.wo, { no: x.add });
         return picks.get(x.wo);
       };
       const isSectionIV = (x) => x.status !== "CLOSED";
-      const isAddNo = (no) => /^[BC]\d{1,5}$/.test(no);
+      /* Để trống, B, C hoặc kèm số như B123, C123 */
+      const isAddNo = (no) => /^([BC]\d{0,5})?$/.test(no);
 
       function renderAddList() {
         /* Chỉ finding OPEN mới cần chọn; tất cả CLOSED thì ghi NIL */
         const anyOpen = findings.some(isSectionIV);
         $("acAddBox").classList.toggle("hidden", !findings.length);
-        $("acAddTitle").textContent = anyOpen ? "ADD raise mới? :" : "ADD raise mới? : NIL";
+        $("acAddTitle").textContent = anyOpen ? "ADD raise mới :" : "ADD raise mới : NIL";
         $("acAddList").classList.toggle("hidden", !anyOpen);
         $("acAddBody").innerHTML = findings.map((x, i) => {
           if (!isSectionIV(x)) return "";
           const p = pick(x);
           return `<tr><td>${esc(x.seq)}</td><td>${esc(x.wo)}</td><td>${esc(x.title)}</td><td>${x.status}</td><td>` +
-            `<input type="checkbox" data-i="${i}" aria-label="ADD raise mới cho W/O ${esc(x.wo)}"${p.on ? " checked" : ""} />` +
-            `<input type="text" data-i="${i}" class="${p.on ? "" : "hidden"}" value="${esc(p.no)}" placeholder="B123 / C123" maxlength="6" autocomplete="off" aria-label="Số ADD cho W/O ${esc(x.wo)}" /></td></tr>`;
+            `<input type="text" data-i="${i}" value="${esc(p.no)}" placeholder="B123 / C123" maxlength="6" autocomplete="off" aria-label="Số ADD cho W/O ${esc(x.wo)}" /></td></tr>`;
         }).join("");
       }
 
@@ -3765,21 +3764,14 @@
         if (!x) return;
         const p = pick(x);
         status("");
-        if (e.target.type === "checkbox") {
-          p.on = e.target.checked;
-          const field = e.target.parentElement.querySelector('input[type="text"]');
-          field.classList.toggle("hidden", !p.on);
-          if (p.on) field.focus();
-        } else {
-          p.no = e.target.value.trim().toUpperCase();
-          e.target.classList.remove("bad");
-        }
+        p.no = e.target.value.trim().toUpperCase();
+        e.target.classList.remove("bad");
       });
 
       function checkAddNumbers() {
-        const wrong = findings.filter((x) => isSectionIV(x) && pick(x).on && !isAddNo(pick(x).no));
+        const wrong = findings.filter((x) => isSectionIV(x) && !isAddNo(pick(x).no));
         wrong.forEach((x) => $("acAddBody").querySelector(`input[type="text"][data-i="${findings.indexOf(x)}"]`).classList.add("bad"));
-        if (wrong.length) throw new Error(`Nhập số ADD không đúng (ví dụ B123 hoặc C123) ở W/O: ${wrong.map((x) => x.wo).join(", ")}.`);
+        if (wrong.length) throw new Error(`Nhập số ADD không đúng (B, C, B123 hoặc C123) ở W/O: ${wrong.map((x) => x.wo).join(", ")}.`);
       }
 
       function summarizeFindings() {
@@ -3843,7 +3835,7 @@
         /* Cột TEAM và REASON để trống cho người dùng tự nhập */
         const dataRows = (rows, isIV) => (rows.length ? rows : [null]).map((x, i) => {
           const base = x ? proto : nil;
-          const values = x ? [i + 1, isIV && x.add ? x.desc : x.title, isIV ? (pick(x).on ? pick(x).no : "") : x.seq, x.wo, "", x.status, ""] : [1, "NIL"];
+          const values = x ? [i + 1, isIV && x.add ? x.desc : x.title, isIV ? pick(x).no : x.seq, x.wo, "", x.status, ""] : [1, "NIL"];
           return { height: base.height, cells: base.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
         });
         const layout = [
