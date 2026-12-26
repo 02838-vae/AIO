@@ -3679,7 +3679,11 @@
         setAfterColon(report.getCell("A3"), reg);
         setAfterColon(report.getCell("C3"), check);
         setAfterColon(report.getCell("G3"), `${from.text} to ${to.text}`);
-        fillSheet(staff, totals(records).map((p, i) => [i + 1, p.name, p.id, p.team, p.minutes / 1440]), 5, 5, "[h]:mm");
+        const staffRows = totals(records).map((p, i) => {
+          const outsource = p.id === "VAEOUCS1";
+          return [i + 1, outsource ? "Vệ sinh thuê ngoài" : p.name, p.id, outsource ? "Thuê ngoài" : p.team, p.minutes / 1440];
+        });
+        fillSheet(staff, staffRows, 5, 5, "[h]:mm");
         await download(book, `AFTER CHECK REPORT ${regName()}.xlsx`);
       }
 
