@@ -609,7 +609,7 @@
     .ac-hint { margin: 8px 0; font-size: 13px; }
     #acVaeList { width: 100%; padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 13px/1.5 monospace; }
     .ac-paste-label { display: block; font-weight: 600; }
-    #acPaste { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
+    #acPaste, #acFindings { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
     .ac-range { display: flex; align-items: center; gap: 10px; }
     .ac-range input { flex: 1; min-width: 0; }
     #acMsg:empty { display: none; }
@@ -1974,6 +1974,10 @@
         <label class="ac-hint ac-paste-label" for="acPaste">Paste bảng giờ công lọc từ APN 1225</label>
         <textarea id="acPaste" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acSummary" class="ac-hint" role="status"></div>
+
+        <label class="ac-hint ac-paste-label" for="acFindings">Paste bảng Findings</label>
+        <textarea id="acFindings" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
+        <div id="acFindSummary" class="ac-hint" role="status"></div>
 
         <h3 class="ac-title">Xuất báo cáo</h3>
         <button type="button" id="acExport" class="emr-action-btn primary">Xuất file báo cáo</button>
@@ -3664,6 +3668,118 @@
         return { date, text: `${pad2(+m[1])}/${pad2(+m[2])}/${m[3]}` };
       }
 
+      /* ---- Findings (APN 58): mục III = NRC, mục IV = ADD raise mới ----
+         Mỗi finding bắt đầu bằng: ,Seq,WO,Tiêu đề,WO / Tiêu đề (WO),...  (cách nhau bằng dấu phẩy hoặc Tab).
+         Tiêu đề có thể chứa dấu phẩy, ghi chú có thể xuống dòng nên không tách cột theo từng dấu phẩy. */
+      let findings = [];
+
+      function parseFindings(text) {
+        const src = text.replace(/\r/g, "");
+        const marks = [...src.matchAll(/^([,\t])(\d+(?:\.\d+)*)?\1(\d{5,})\1/gm)];
+        if (!marks.length) return { list: [], bad: [] };
+        const before = src.slice(0, marks[0].index).trim();
+        /* Cho phép có 1 dòng tiêu đề phía trên */
+        const bad = before && (before.includes("\n") || before.includes("Finding WO")) ? ["đầu tiên (thiếu phần đầu dòng)"] : [];
+        const list = [];
+        marks.forEach((m, i) => {
+          const [, d, seq = "", wo] = m;
+          const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length);
+          const cut = body.indexOf(d + wo + " / ");
+          const status = body.match(new RegExp(d + "([^,\\t\\n]+)" + d + "\\d+:\\d\\d" + d + "T: \\d+; O:"));
+          if (cut < 0 || !status) { bad.push(wo); return; }
+          const title = body.slice(0, cut).replace(/^"|"$/g, "").replace(/\s+/g, " ").trim();
+          const add = title.match(/^ADD\s+([A-Z]{1,2}\d+)\s*(.*)$/i);
+          list.push({
+            seq, wo, body,
+            add: add ? add[1].toUpperCase() : "",
+            /* ADD: bỏ phần "ADD Cxxx ... CATx-XXX" để còn lại mô tả hỏng hóc */
+            desc: add ? add[2].replace(/^.*\bCAT\d?-\w+\s+/, "") || title : title,
+            status: status[1].trim().toUpperCase() === "CLOSED" ? "CLOSED" : "OPEN"
+          });
+        });
+        return { list, bad };
+      }
+
+      function summarizeFindings() {
+        const text = $("acFindings").value;
+        const { list, bad } = parseFindings(text);
+        findings = bad.length ? [] : list;
+        status("");
+        const out = $("acFindSummary");
+        if (!text.trim()) { out.textContent = ""; return; }
+        if (bad.length) { out.textContent = `Không đọc được finding ${bad.slice(0, 8).join(", ")}. Hãy copy trọn các dòng rồi dán lại.`; return; }
+        if (!list.length) { out.textContent = "Không nhận ra dữ liệu Findings. Hãy copy trọn các dòng rồi dán lại."; return; }
+        const nrc = list.filter((x) => !x.add);
+        const open = nrc.filter((x) => x.status !== "CLOSED").map((x) => x.wo);
+        const reg = $("acReg").value.trim().toUpperCase();
+        const otherAc = reg && list.some((x) => !x.body.toUpperCase().includes(reg + "-"));
+        out.textContent = `Đã nhận ${list.length} findings: ${nrc.length} NRC, ${list.length - nrc.length} ADD raise mới.` +
+          (open.length ? ` NRC còn OPEN: ${open.join(", ")}.` : "") +
+          (otherAc ? ` Lưu ý: có finding không thuộc A/C ${reg}.` : "");
+      }
+
+      $("acFindings").addEventListener("paste", (e) => { e.target.select(); });
+      $("acFindings").addEventListener("input", summarizeFindings);
+      $("acReg").addEventListener("input", summarizeFindings);
+
+      /* Dựng lại sheet báo cáo để mục III và IV có đúng số dòng, giữ định dạng và ô gộp */
+      function fillFindings(sheet) {
+        const total = sheet.rowCount;
+        const width = sheet.columnCount;
+        const find = (label) => {
+          for (let r = 1; r <= total; r++) if (String(sheet.getCell(r, 1).value || "").trim() === label) return r;
+          throw new Error("File mẫu không đúng: không thấy mục " + label);
+        };
+        const three = find("III.");
+        const four = find("IV.");
+        const five = find("V.");
+        const nrc = findings.filter((x) => !x.add);
+        const adds = findings.filter((x) => x.add);
+
+        /* 14 = số ADD raise mới, 16 = số NRC đã đóng */
+        for (let r = five; r <= total; r++) {
+          const cell = sheet.getCell(r, 1);
+          const label = cell.value && cell.value.richText ? cell.value.richText.map((p) => p.text).join("") : String(cell.value || "");
+          if (label.startsWith("14.")) setAfterColon(cell, pad2(adds.length));
+          if (label.startsWith("16.")) setAfterColon(cell, pad2(nrc.filter((x) => x.status === "CLOSED").length));
+        }
+
+        const merges = (sheet.model.merges || []).slice();
+        const snap = [];
+        for (let r = 1; r <= total; r++) {
+          const cells = [];
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cells.push({ value: cell.isMerged && cell.master !== cell ? null : cell.value, style: { ...cell.style } });
+          }
+          snap.push({ from: r, height: sheet.getRow(r).height, cells });
+        }
+        merges.forEach((m) => sheet.unMergeCells(m));
+
+        const proto = snap[three + 1]; /* dòng dữ liệu đầu tiên của mục III */
+        const dataRows = (list) => (list.length ? list : [null]).map((x, i) => {
+          const values = x ? [i + 1, x.desc, x.add || x.seq, x.wo, "", x.status, ""] : [1, "NIL"];
+          return { height: proto.height, cells: proto.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
+        });
+        const layout = [
+          ...snap.slice(0, three + 1), ...dataRows(nrc),
+          ...snap.slice(four - 1, four + 1), ...dataRows(adds),
+          ...snap.slice(five - 1)
+        ];
+        for (let r = 1; r <= Math.max(total, layout.length); r++) {
+          const src = layout[r - 1];
+          sheet.getRow(r).height = src ? src.height : undefined;
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cell.value = src ? src.cells[c - 1].value : null;
+            cell.style = src ? { ...src.cells[c - 1].style } : {};
+          }
+        }
+        const moved = new Map();
+        layout.forEach((row, i) => { if (row.from) moved.set(row.from, i + 1); });
+        merges.forEach((m) => sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n))));
+      }
+
       async function exportReport() {
         const reg = $("acReg").value.trim().toUpperCase();
         const check = $("acCheck").value.trim().toUpperCase();
@@ -3672,6 +3788,7 @@
         const to = readDate("acTo");
         if (!from || !to) throw new Error("Nhập thời gian thực hiện CHECK không đúng (dd/mm/yyyy).");
         if (to.date < from.date) throw new Error("Ngày kết thúc check không được trước ngày bắt đầu.");
+        if (!findings.length) throw new Error("Hãy paste bảng Findings.");
         const book = await openTemplate();
         const report = getSheet(book, "After Check Report CI-F20");
         const staff = getSheet(book, "Danh sách NVKT thực hiện check");
@@ -3684,6 +3801,7 @@
           return [i + 1, outsource ? "Vệ sinh thuê ngoài" : p.name, p.id, outsource ? "Thuê ngoài" : p.team, p.minutes / 1440];
         });
         fillSheet(staff, staffRows, 5, 5, "[h]:mm");
+        fillFindings(report);
         await download(book, `AFTER CHECK REPORT ${regName()}.xlsx`);
       }
 
