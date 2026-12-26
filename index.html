@@ -1979,7 +1979,17 @@
         <textarea id="acPaste" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acSummary" class="ac-hint" role="status"></div>
 
-        <label class="ac-hint ac-paste-label" for="acFindings">Paste bảng Findings</label>
+        <div class="field-group ac-field">
+          <label class="emr-label" for="acHasFinding">Có finding? :</label>
+          <select id="acHasFinding">
+            <option value="">-- Chọn --</option>
+            <option value="yes">Có</option>
+            <option value="no">Không</option>
+          </select>
+        </div>
+
+        <div id="acFindWrap" class="hidden">
+        <label class="ac-hint ac-paste-label" for="acFindings">Paste bảng Findings (APN 58/Production/Findings với Special Code chọn CAB)</label>
         <textarea id="acFindings" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acFindSummary" class="ac-hint" role="status"></div>
 
@@ -1991,6 +2001,7 @@
               <tbody id="acAddBody"></tbody>
             </table>
           </div>
+        </div>
         </div>
 
         <h3 class="ac-title">Xuất báo cáo</h3>
@@ -3558,6 +3569,15 @@
         return [...people.values()].sort((a, b) => compareAlphaNumeric(a.id, b.id));
       }
 
+      /* So sánh số tàu: bỏ qua chữ hoa/thường, dấu cách, gạch và tiền tố VN */
+      const acKey = (v) => String(v).toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^VN/, "");
+
+      /* Dòng giờ công có cột A/C khác A/C Reg bị loại cả dòng */
+      function acRecords() {
+        const reg = acKey($("acReg").value);
+        return reg ? records.filter((x) => acKey(x.ac) === reg) : records;
+      }
+
       function summarize() {
         const text = $("acPaste").value;
         const { out, bad } = convert(text);
@@ -3566,13 +3586,13 @@
         if (!text.trim()) { $("acSummary").textContent = ""; return; }
         if (bad.length) { $("acSummary").textContent = `Dòng ${bad.slice(0, 10).join(", ")}${bad.length > 10 ? "..." : ""} không đúng dữ liệu APN 1225. Hãy copy trọn dòng rồi dán lại.`; return; }
         if (!out.length) { $("acSummary").textContent = "Không nhận ra dữ liệu APN 1225. Hãy copy trọn dòng rồi dán lại."; return; }
-        const people = totals(out);
+        const used = acRecords();
+        const people = totals(used);
         const missing = people.filter((p) => !p.team).map((p) => p.id);
-        const reg = $("acReg").value.trim().toUpperCase();
-        const otherAc = reg && out.some((x) => x.ac && !x.ac.toUpperCase().includes(reg));
-        $("acSummary").textContent = `Đã nhận ${out.length} dòng, ${people.length} người, tổng ${hhmm(out.reduce((n, x) => n + x.minutes, 0))} giờ công.` +
-          (missing.length ? ` Chưa có Tổ trong VAE list: ${missing.join(", ")}.` : "") +
-          (otherAc ? ` Lưu ý: có dòng A/C khác ${reg}.` : "");
+        const removed = out.length - used.length;
+        $("acSummary").textContent = `Đã nhận ${used.length} dòng, ${people.length} người, tổng ${hhmm(used.reduce((n, x) => n + x.minutes, 0))} giờ công.` +
+          (removed ? ` Đã loại ${removed} dòng khác A/C.` : "") +
+          (missing.length ? ` Chưa có Tổ trong VAE list: ${missing.join(", ")}.` : "");
       }
 
       /* Mỗi lần dán là thay toàn bộ dữ liệu cũ, tránh bị cộng trùng */
@@ -3657,9 +3677,11 @@
       function fillHours(book) {
         if (!records.length) throw new Error("Hãy paste bảng giờ công APN 1225.");
         if (!Object.keys(teams).length) throw new Error("Chưa có VAE list: hãy cập nhật Code.gs, triển khai phiên bản mới rồi vào lại trang.");
+        const used = acRecords();
+        if (!used.length) throw new Error(`Không có dòng giờ công nào thuộc A/C ${$("acReg").value.trim().toUpperCase()}.`);
         /* Excel lưu giờ theo phần của ngày: 2:00 = 120 / 1440 */
         fillSheet(getSheet(book, "Tổng giờ công thực hiện"),
-          records.map((x, i) => [i + 1, x.id, x.last, x.first, teams[x.id] || "", x.endDate, x.desc, x.minutes / 1440, x.ac]), 9, 8, "h:mm");
+          used.map((x, i) => [i + 1, x.id, x.last, x.first, teams[x.id] || "", x.endDate, x.desc, x.minutes / 1440, x.ac]), 9, 8, "h:mm");
       }
 
       async function download(book, name) {
@@ -3774,11 +3796,15 @@
         out.textContent = `Đã nhận ${list.length} findings.`;
       }
 
+      $("acHasFinding").addEventListener("change", (e) => {
+        $("acFindWrap").classList.toggle("hidden", e.target.value !== "yes");
+        status("");
+      });
       $("acFindings").addEventListener("paste", (e) => { e.target.select(); });
       $("acFindings").addEventListener("input", summarizeFindings);
 
       /* Dựng lại sheet báo cáo để mục III và IV có đúng số dòng, giữ định dạng và ô gộp */
-      function fillFindings(sheet) {
+      function fillFindings(sheet, list) {
         const total = sheet.rowCount;
         const width = sheet.columnCount;
         const find = (label) => {
@@ -3788,8 +3814,8 @@
         const three = find("III.");
         const four = find("IV.");
         const five = find("V.");
-        const nrc = findings.filter((x) => !isSectionIV(x));
-        const adds = findings.filter(isSectionIV);
+        const nrc = list.filter((x) => !isSectionIV(x));
+        const adds = list.filter(isSectionIV);
 
         /* 14 = số ADD raise mới, 16 = số NRC đã đóng */
         for (let r = five; r <= total; r++) {
@@ -3812,10 +3838,12 @@
         merges.forEach((m) => sheet.unMergeCells(m));
 
         const proto = snap[three + 1]; /* dòng dữ liệu đầu tiên của mục III */
+        const nil = snap[find("II.") + 1]; /* dòng NIL của mục II, dùng cho mục không có dữ liệu */
         /* Cột TEAM và REASON để trống cho người dùng tự nhập */
-        const dataRows = (list, isIV) => (list.length ? list : [null]).map((x, i) => {
+        const dataRows = (rows, isIV) => (rows.length ? rows : [null]).map((x, i) => {
+          const base = x ? proto : nil;
           const values = x ? [i + 1, isIV && x.add ? x.desc : x.title, isIV ? (pick(x).on ? pick(x).no : "") : x.seq, x.wo, "", x.status, ""] : [1, "NIL"];
-          return { height: proto.height, cells: proto.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
+          return { height: base.height, cells: base.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
         });
         const layout = [
           ...snap.slice(0, three + 1), ...dataRows(nrc, false),
@@ -3844,8 +3872,12 @@
         const to = readDate("acTo");
         if (!from || !to) throw new Error("Nhập thời gian thực hiện CHECK không đúng (dd/mm/yyyy).");
         if (to.date < from.date) throw new Error("Ngày kết thúc check không được trước ngày bắt đầu.");
-        if (!findings.length) throw new Error("Hãy paste bảng Findings.");
-        checkAddNumbers();
+        const hasFinding = $("acHasFinding").value;
+        if (!hasFinding) throw new Error("Hãy chọn Có hoặc Không ở dòng Có finding?");
+        if (hasFinding === "yes") {
+          if (!findings.length) throw new Error("Hãy paste bảng Findings.");
+          checkAddNumbers();
+        }
         const book = await openTemplate();
         const report = getSheet(book, "After Check Report CI-F20");
         const staff = getSheet(book, "Danh sách NVKT thực hiện check");
@@ -3853,12 +3885,12 @@
         setAfterColon(report.getCell("A3"), reg);
         setAfterColon(report.getCell("C3"), check);
         setAfterColon(report.getCell("G3"), `${from.text} to ${to.text}`);
-        const staffRows = totals(records).map((p, i) => {
+        const staffRows = totals(acRecords()).map((p, i) => {
           const outsource = p.id === "VAEOUCS1";
           return [i + 1, outsource ? "Vệ sinh thuê ngoài" : p.name, p.id, outsource ? "Thuê ngoài" : p.team, p.minutes / 1440];
         });
         fillSheet(staff, staffRows, 5, 5, "[h]:mm");
-        fillFindings(report);
+        fillFindings(report, hasFinding === "yes" ? findings : []);
         await download(book, `AFTER CHECK REPORT ${regName()}.xlsx`);
       }
 
