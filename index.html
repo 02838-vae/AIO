@@ -610,8 +610,9 @@
     #acVaeList { width: 100%; padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 13px/1.5 monospace; }
     .ac-paste-label { display: block; font-weight: 600; }
     #acPaste { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
-    #acHoursMsg { margin-top: 10px; }
-    #acMsg:empty, #acHoursMsg:empty { display: none; }
+    .ac-range { display: flex; align-items: center; gap: 10px; }
+    .ac-range input { flex: 1; min-width: 0; }
+    #acMsg:empty { display: none; }
     /* =====================================================================
        TRA CỨU PART NUMBER - phong cách vintage / giấy cổ
        ===================================================================== */
@@ -1956,6 +1957,14 @@
           <label class="emr-label" for="acCheck">CHECK TYPE :</label>
           <input type="text" id="acCheck" placeholder="Ví dụ: C01,C02,C04" autocomplete="off" />
         </div>
+        <div class="field-group ac-field">
+          <label class="emr-label" for="acFrom">Thời gian thực hiện CHECK :</label>
+          <div class="ac-range">
+            <input type="text" id="acFrom" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày bắt đầu check" />
+            <span>to</span>
+            <input type="text" id="acTo" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày kết thúc check" />
+          </div>
+        </div>
 
         <h3 class="ac-title">Tổng giờ công thực hiện</h3>
         <p class="ac-hint">Lọc giờ công các mã VAE từ APN 1225 theo danh sách:</p>
@@ -1965,16 +1974,9 @@
         <label class="ac-hint ac-paste-label" for="acPaste">Paste bảng giờ công lọc từ APN 1225</label>
         <textarea id="acPaste" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acSummary" class="ac-hint" role="status"></div>
-        <button type="button" id="acExportHours" class="emr-action-btn primary hidden">Xuất giờ công</button>
-        <div class="status" id="acHoursMsg" role="status"></div>
 
         <h3 class="ac-title">Xuất báo cáo</h3>
-        <div class="field-group ac-field">
-          <label class="emr-label" for="acTemplate">File mẫu AFTER_CHECK_REPORT.xlsx (chỉ cần chọn 1 lần trên máy này)</label>
-          <input type="file" id="acTemplate" accept=".xlsx" />
-          <span id="acTemplateName" class="ac-hint"></span>
-        </div>
-        <button type="button" id="acExport" class="emr-action-btn primary">Xuất file Excel</button>
+        <button type="button" id="acExport" class="emr-action-btn primary">Xuất file báo cáo</button>
         <div class="status" id="acMsg" role="status"></div>
       </section>
     </div>
@@ -3448,7 +3450,7 @@
           /* Trong lúc chờ, phiên có thể đã hết hạn hoặc người dùng đã tắt đèn */
           if (btn.closest(".stage-hidden") || overlay.classList.contains("fade-out")) return;
           document.getElementById("acVaeList").value = data.vae || "";
-          window.__acSetTeams(data.teams);
+          window.__acSetData(data.teams, data.template);
           document.getElementById("acVaeList").placeholder = "Chưa có danh sách: hãy cập nhật Code.gs và triển khai phiên bản mới.";
           overlay.classList.add("fade-out");
           app.classList.add("visible");
@@ -3473,11 +3475,11 @@
     /* ---------------- AFTER CHECK REPORT: giờ công + xuất Excel theo mẫu ---------------- */
     (function initAfterReport() {
       const $ = (id) => document.getElementById(id);
-      const TEMPLATE_KEY = "emr_after_template_v1";
       const EXCELJS_URL = "https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js";
       let records = [];
       let teams = {};
-      let template = null;
+      let template = "";
+      try { localStorage.removeItem("emr_after_template_v1"); } catch (e) { /* bỏ qua */ }
 
       const show = (id, msg, isError = false) => {
         $(id).textContent = msg;
@@ -3542,8 +3544,6 @@
         const text = $("acPaste").value;
         const { out, bad } = convert(text);
         records = bad.length ? [] : out;
-        $("acExportHours").classList.toggle("hidden", !records.length);
-        show("acHoursMsg", "");
         status("");
         if (!text.trim()) { $("acSummary").textContent = ""; return; }
         if (bad.length) { $("acSummary").textContent = `Dòng ${bad.slice(0, 10).join(", ")}${bad.length > 10 ? "..." : ""} không đúng dữ liệu APN 1225. Hãy copy trọn dòng rồi dán lại.`; return; }
@@ -3561,7 +3561,7 @@
       $("acPaste").addEventListener("paste", (e) => { e.target.select(); });
       $("acPaste").addEventListener("input", summarize);
       $("acReg").addEventListener("input", summarize);
-      window.__acSetTeams = (map) => { teams = map || {}; summarize(); };
+      window.__acSetData = (map, file) => { teams = map || {}; template = file || ""; summarize(); };
 
       $("acCopyVae").addEventListener("click", async () => {
         const area = $("acVaeList");
@@ -3572,21 +3572,6 @@
           document.execCommand("copy");
         }
         status("Đã copy danh sách mã VAE.");
-      });
-
-      /* File mẫu chỉ lưu trên máy người dùng, không đưa lên web */
-      try { template = JSON.parse(localStorage.getItem(TEMPLATE_KEY)); } catch (e) { /* bỏ qua */ }
-      const showTemplate = () => { $("acTemplateName").textContent = template ? "Đang dùng: " + template.name : "Chưa có file mẫu."; };
-      $("acTemplate").addEventListener("change", (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          template = { name: file.name, data: reader.result.split(",")[1] };
-          try { localStorage.setItem(TEMPLATE_KEY, JSON.stringify(template)); } catch (err) { /* bỏ qua */ }
-          showTemplate();
-        };
-        reader.readAsDataURL(file);
       });
 
       function loadExcelJs() {
@@ -3633,13 +3618,13 @@
       }
 
       async function openTemplate() {
-        if (!template) throw new Error("Hãy chọn file mẫu AFTER_CHECK_REPORT.xlsx ở mục Xuất báo cáo bên dưới.");
+        if (!template) throw new Error("Chưa có file mẫu: hãy cập nhật Code.gs và Template.gs, triển khai phiên bản mới rồi vào lại trang.");
         await loadExcelJs();
         const book = new window.ExcelJS.Workbook();
         try {
-          await book.xlsx.load(Uint8Array.from(atob(template.data), (c) => c.charCodeAt(0)).buffer);
+          await book.xlsx.load(Uint8Array.from(atob(template), (c) => c.charCodeAt(0)).buffer);
         } catch (e) {
-          throw new Error("Không đọc được file mẫu, hãy chọn lại file .xlsx.");
+          throw new Error("Không đọc được file mẫu trên máy chủ.");
         }
         return book;
       }
@@ -3670,42 +3655,33 @@
 
       const regName = () => $("acReg").value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, "");
 
-      async function exportHours() {
-        const book = await openTemplate();
-        fillHours(book);
-        book.worksheets.slice().forEach((sheet) => {
-          if (sheet.name !== "Tổng giờ công thực hiện") book.removeWorksheet(sheet.id);
-        });
-        book.views = [];
-        await download(book, `Tong gio cong ${regName() || records[0].ac.replace(/[^A-Za-z0-9-]/g, "")}.xlsx`);
+      /* dd/mm/yyyy (cho gõ d/m/yyyy), ngày phải tồn tại */
+      function readDate(id) {
+        const m = $(id).value.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) return null;
+        const date = new Date(+m[3], +m[2] - 1, +m[1]);
+        if (date.getDate() !== +m[1] || date.getMonth() !== +m[2] - 1) return null;
+        return { date, text: `${pad2(+m[1])}/${pad2(+m[2])}/${m[3]}` };
       }
 
       async function exportReport() {
         const reg = $("acReg").value.trim().toUpperCase();
         const check = $("acCheck").value.trim().toUpperCase();
         if (!reg || !check) throw new Error("Hãy nhập A/C Reg và CHECK TYPE.");
+        const from = readDate("acFrom");
+        const to = readDate("acTo");
+        if (!from || !to) throw new Error("Nhập thời gian thực hiện CHECK không đúng (dd/mm/yyyy).");
+        if (to.date < from.date) throw new Error("Ngày kết thúc check không được trước ngày bắt đầu.");
         const book = await openTemplate();
         const report = getSheet(book, "After Check Report CI-F20");
         const staff = getSheet(book, "Danh sách NVKT thực hiện check");
         fillHours(book);
         setAfterColon(report.getCell("A3"), reg);
         setAfterColon(report.getCell("C3"), check);
+        setAfterColon(report.getCell("G3"), `${from.text} to ${to.text}`);
         fillSheet(staff, totals(records).map((p, i) => [i + 1, p.name, p.id, p.team, p.minutes / 1440]), 5, 5, "[h]:mm");
         await download(book, `AFTER CHECK REPORT ${regName()}.xlsx`);
       }
-
-      $("acExportHours").addEventListener("click", async () => {
-        $("acExportHours").disabled = true;
-        show("acHoursMsg", "Đang tạo file...");
-        try {
-          await exportHours();
-          show("acHoursMsg", "Đã xuất file giờ công.");
-        } catch (e) {
-          show("acHoursMsg", e.message, true);
-        } finally {
-          $("acExportHours").disabled = false;
-        }
-      });
 
       $("acExport").addEventListener("click", async () => {
         $("acExport").disabled = true;
@@ -3720,7 +3696,6 @@
         }
       });
 
-      showTemplate();
     })();
 
     function renderEmptyStateIfNeeded() {
