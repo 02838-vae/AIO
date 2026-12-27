@@ -613,6 +613,29 @@
     .ac-add-table { min-width: 720px; } .ac-add-table td:nth-child(1), .ac-add-table td:nth-child(2), .ac-add-table td:nth-child(4), .ac-add-table th { white-space: nowrap; overflow-wrap: normal; }
         .ac-add-table input[type="text"] { width: 92px; text-transform: uppercase; }
     .ac-add-table input.bad { border-color: #c0392b; background: #ffd9d9; }
+    #acFrom, #acTo { cursor: pointer; }
+    .dp-box { width: min(330px, 100%); max-height: 100%; overflow: auto; background: #f1f1f1; border: 5px solid #c40000; border-top: 0; box-shadow: var(--shadow-md); font-size: 13px; color: #111; }
+    .dp-title { display: flex; align-items: center; background: #c40000; color: #fff; font-weight: 700; font-size: 15px; padding: 7px 4px; }
+    .dp-title span { flex: 1; text-align: center; padding-left: 28px; }
+    .dp-title button { width: 28px; background: none; border: 0; color: #fff; font-size: 19px; line-height: 1; cursor: pointer; }
+    .dp-box button { font-family: inherit; cursor: pointer; }
+    .dp-top { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px; }
+    .dp-top input { width: 112px; padding: 5px; text-align: center; border: 1px solid #c40000; font: inherit; background: #ffdede; }
+    .dp-top input.bad { background: #ffb3b3; border-width: 2px; }
+    .dp-step { display: flex; flex-direction: column; }
+    .dp-step button { border: 0; background: none; line-height: 1; padding: 0 4px; font-weight: 700; }
+    .dp-btn { padding: 5px 12px; background: #fff; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; }
+    .dp-month { display: flex; justify-content: space-between; align-items: center; margin: 0 8px; background: #fff; border: 1px solid #555; border-bottom: 0; }
+    .dp-month button { border: 0; background: none; padding: 4px 12px; font-size: 12px; }
+    .dp-grid { display: grid; grid-template-columns: 26px repeat(7, 1fr); margin: 0 8px; border: 1px solid #555; border-top: 0; background: #fff; }
+    .dp-grid > * { border: 0; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+    .dp-head { text-align: center; font-size: 11px; padding: 2px 0; }
+    .dp-week { display: flex; align-items: center; justify-content: center; background: #eee; font-size: 11px; }
+    .dp-box .dp-day { height: 34px; padding: 2px 3px; background: #fff; text-align: left; vertical-align: top; display: flex; align-items: flex-start; font-size: 12px; }
+    .dp-box .dp-day.out { color: #999; background: #f7f7f7; }
+    .dp-box .dp-day.today { font-weight: 700; color: #c40000; }
+    .dp-box .dp-day.sel { box-shadow: inset 0 0 0 3px #8ea6e0; }
+    .dp-actions { display: flex; justify-content: center; gap: 12px; padding: 12px; }
     .ac-range { display: flex; align-items: center; gap: 10px; }
     .ac-range input { flex: 1; min-width: 0; }
     #acMsg:empty { display: none; }
@@ -1963,9 +1986,9 @@
         <div class="field-group ac-field">
           <label class="emr-label" for="acFrom">Thời gian thực hiện CHECK :</label>
           <div class="ac-range">
-            <input type="text" id="acFrom" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày bắt đầu check" />
+            <input type="text" id="acFrom" placeholder="dd/mm/yyyy" readonly aria-haspopup="dialog" autocomplete="off" aria-label="Ngày bắt đầu check" />
             <span>to</span>
-            <input type="text" id="acTo" placeholder="dd/mm/yyyy" inputmode="numeric" maxlength="10" autocomplete="off" aria-label="Ngày kết thúc check" />
+            <input type="text" id="acTo" placeholder="dd/mm/yyyy" readonly aria-haspopup="dialog" autocomplete="off" aria-label="Ngày kết thúc check" />
           </div>
         </div>
 
@@ -3875,8 +3898,9 @@
         for (let r = five; r <= total; r++) {
           const cell = sheet.getCell(r, 1);
           const label = cell.value && cell.value.richText ? cell.value.richText.map((p) => p.text).join("") : String(cell.value || "");
-          /* 12, 13, 15 để trống cho người dùng tự nhập */
-          if (/^1[235]\./.test(label)) setAfterColon(cell, "");
+          /* 13 = số ADD clear ở mục I; 12, 15 để trống cho người dùng tự nhập */
+          if (/^1[25]\./.test(label)) setAfterColon(cell, "");
+          if (label.startsWith("13.")) setAfterColon(cell, pad2(cleared.length));
           if (label.startsWith("14.")) setAfterColon(cell, pad2(adds.length));
           if (label.startsWith("16.")) setAfterColon(cell, pad2(nrc.length));
         }
@@ -3946,6 +3970,125 @@
         const clean = (t) => t.replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").trim();
         return `${clean(reg)} - AFTER CHECK REPORT - CHECK ${clean(check.replace(/^CHECK\b[\s:]*/, ""))} (${period}).xlsx`;
       }
+
+      /* ---- Hộp chọn ngày kiểu AMOS ---- */
+      const dmy = (d) => `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}`;
+
+      function parseDate(text) {
+        const m = String(text).trim().match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})$/);
+        if (!m) return null;
+        const date = new Date(+m[3], +m[2] - 1, +m[1]);
+        return date.getDate() === +m[1] && date.getMonth() === +m[2] - 1 ? date : null;
+      }
+
+      /* Số tuần theo ISO (tính theo ngày thứ Hai của hàng) */
+      function isoWeek(date) {
+        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay() || 7));
+        return Math.ceil(((d - Date.UTC(d.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+      }
+
+      function pickDate(start) {
+        return new Promise((resolve) => {
+          const today = new Date();
+          let selected = start || new Date(today.getFullYear(), today.getMonth(), today.getDate());
+          let month = new Date(selected.getFullYear(), selected.getMonth(), 1);
+          const wrap = document.createElement("div");
+          wrap.className = "ask-overlay";
+          wrap.innerHTML = '<div class="dp-box" role="dialog" aria-modal="true" aria-label="Choose a Date">' +
+            '<div class="dp-title"><span>Choose a Date</span><button type="button" data-act="cancel" aria-label="Đóng">&times;</button></div>' +
+            '<div class="dp-top"><input type="text" aria-label="Ngày (dd/mm/yyyy)" autocomplete="off" /><div class="dp-step"><button type="button" data-act="plus" aria-label="Ngày sau">+</button><button type="button" data-act="minus" aria-label="Ngày trước">&minus;</button></div><button type="button" class="dp-btn" data-act="today">&#8962; Today</button></div>' +
+            '<div class="dp-month"><button type="button" data-act="prev" aria-label="Tháng trước">&#9664;</button><strong></strong><button type="button" data-act="next" aria-label="Tháng sau">&#9654;</button></div>' +
+            '<div class="dp-grid"></div>' +
+            '<div class="dp-actions"><button type="button" class="dp-btn" data-act="ok">&#9989; OK</button><button type="button" class="dp-btn" data-act="cancel">&#10060; Cancel</button></div></div>';
+          const field = wrap.querySelector("input");
+          const grid = wrap.querySelector(".dp-grid");
+
+          function draw() {
+            wrap.querySelector("strong").textContent = month.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+            const first = 1 - month.getDay();
+            let html = "<div></div>" + ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((n) => `<div class="dp-head">${n}</div>`).join("");
+            for (let i = 0; i < 42; i++) {
+              const d = new Date(month.getFullYear(), month.getMonth(), first + i);
+              if (i % 7 === 0) html += `<div class="dp-week">${isoWeek(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1))}</div>`;
+              const cls = (d.getMonth() !== month.getMonth() ? " out" : "") + (dmy(d) === dmy(today) ? " today" : "") + (dmy(d) === dmy(selected) ? " sel" : "");
+              html += `<button type="button" class="dp-day${cls}" data-date="${dmy(d)}">${d.getDate()}</button>`;
+            }
+            grid.innerHTML = html;
+          }
+
+          function select(date) {
+            selected = date;
+            month = new Date(date.getFullYear(), date.getMonth(), 1);
+            field.value = dmy(date);
+            field.classList.remove("bad");
+            draw();
+          }
+
+          const done = (value) => { wrap.remove(); resolve(value); };
+          const confirm = () => {
+            const typed = parseDate(field.value);
+            if (typed) done(typed);
+            else field.classList.add("bad");
+          };
+          const shift = (n) => select(new Date(selected.getFullYear(), selected.getMonth(), selected.getDate() + n));
+
+          wrap.addEventListener("click", (e) => {
+            const btn = e.target.closest("button");
+            if (!btn) return;
+            const act = btn.dataset.act;
+            if (btn.dataset.date) {
+              select(parseDate(btn.dataset.date));
+              if (e.detail === 2) confirm(); /* bấm đúp = chọn và đóng */
+            }
+            else if (act === "ok") confirm();
+            else if (act === "cancel") done(null);
+            else if (act === "today") select(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+            else if (act === "plus") shift(1);
+            else if (act === "minus") shift(-1);
+            else {
+              month = new Date(month.getFullYear(), month.getMonth() + (act === "next" ? 1 : -1), 1);
+              draw();
+            }
+          });
+          field.addEventListener("input", () => {
+            field.classList.remove("bad");
+            const typed = parseDate(field.value);
+            if (typed) { selected = typed; month = new Date(typed.getFullYear(), typed.getMonth(), 1); draw(); }
+          });
+          wrap.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") done(null);
+            else if (e.key === "Enter" && e.target === field) { e.preventDefault(); confirm(); }
+          });
+
+          document.body.appendChild(wrap);
+          select(selected);
+          wrap.querySelector('[data-act="ok"]').focus();
+        });
+      }
+
+      let picking = false;
+      ["acFrom", "acTo"].forEach((id) => {
+        const input = $(id);
+        const open = async () => {
+          if (picking) return;
+          picking = true;
+          /* Ngày kết thúc còn trống thì mở ở ngày bắt đầu */
+          const date = await pickDate(parseDate(input.value) || (id === "acTo" ? parseDate($("acFrom").value) : null));
+          picking = false;
+          if (date) {
+            input.value = dmy(date);
+            status("");
+          }
+          input.focus();
+        };
+        input.addEventListener("click", open);
+        input.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          open();
+        });
+      });
 
       async function exportReport() {
         const reg = $("acReg").value.trim().toUpperCase();
