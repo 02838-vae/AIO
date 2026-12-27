@@ -1,5 +1,5 @@
 window.PART_CATALOG={
- "updated": "24/12/2026 19:54",
+ "updated": "27/12/2026 16:35",
  "rows": [
   {
    "ac": "B787",
@@ -476,6 +476,30 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "E28180-20-0006",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "BRACKET",
+   "pn": "E28095-02",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "PBE",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
    "item": "FIRST AID KIT",
    "sub": "",
    "pn": "S6-01-0005-306",
@@ -575,7 +599,7 @@ window.PART_CATALOG={
    "item": "LIFEVEST",
    "sub": "SPARE/PAX",
    "pn": "P0723E105P",
-   "note": "ALT\nP01074-101W\nP0723-103W"
+   "note": "ALT\nP01074-101W\nP0723-103W\n66601-113"
   },
   {
    "ac": "A321",
@@ -583,7 +607,7 @@ window.PART_CATALOG={
    "item": "LIFEVEST",
    "sub": "CREW",
    "pn": "P01074-101WC",
-   "note": ""
+   "note": "ALT\nP0723-103WC\nP0723105P\nP0723-103W\n66601-113\n66601-513\nP01074-101C"
   },
   {
    "ac": "A321",
@@ -695,7 +719,7 @@ window.PART_CATALOG={
    "item": "CRASH AXE",
    "sub": "",
    "pn": "EIS76014-10000",
-   "note": ""
+   "note": "ALT\n680-0040-000"
   },
   {
    "ac": "A321",
@@ -716,6 +740,142 @@ window.PART_CATALOG={
   {
    "ac": "A321",
    "cat": "EMERGENCY EQUIPMENT",
+   "item": "PROTECTIVE GLOVES",
+   "sub": "",
+   "pn": "FKK8-35L",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "ASSY",
+   "pn": "9300A-1001-TS0",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "BATTERY",
+   "pn": "9147-201-TS0",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "EMERGENCY EQUIPMENT",
+   "item": "DEFIBRILLATOR",
+   "sub": "PAD",
+   "pn": "9131-001",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "DAMPER",
+   "pn": "192856",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "DAMPER-COTTER PIN",
+   "pn": "DIN94-1-2X8ST",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "ASHTRAY ASSY",
+   "pn": "A825400503-000",
+   "note": "ALT\n1A113-0139-1\nRGS2425-001"
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "AIR OUTLET",
+   "pn": "F2547242620000",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "COAT HOOK",
+   "pn": "A2028-9",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "FOLDING DOOR",
+   "sub": "HANDLE",
+   "pn": "5L0043100132000",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "FLAP DAMPER",
+   "pn": "9855DV",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "FLAP DAMPER - PIN COTTER",
+   "pn": "DIN94-1-6X32ST",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "SOAP DISPENSER",
+   "pn": "DCIN154-002",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "WASTE CONTAINER",
+   "pn": "5L0012000100000",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "ROLLER",
+   "pn": "A825400441-000",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "DOOR LATCH",
+   "pn": "A23001-2-5S",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "WASHBASIN",
+   "sub": "FIRE EXTINGUISHER",
+   "pn": "BA24320A1",
+   "note": "ALT\nBA24320A-1"
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
    "item": "",
    "sub": "",
    "pn": "",
@@ -723,7 +883,7 @@ window.PART_CATALOG={
   },
   {
    "ac": "A321",
-   "cat": "EMERGENCY EQUIPMENT",
+   "cat": "LAVATORY",
    "item": "",
    "sub": "",
    "pn": "",
@@ -731,7 +891,23 @@ window.PART_CATALOG={
   },
   {
    "ac": "A321",
-   "cat": "EMERGENCY EQUIPMENT",
+   "cat": "LAVATORY",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
+   "item": "",
+   "sub": "",
+   "pn": "",
+   "note": ""
+  },
+  {
+   "ac": "A321",
+   "cat": "LAVATORY",
    "item": "",
    "sub": "",
    "pn": "",
