@@ -6,8 +6,8 @@
   <link rel="preload" as="image" href="room.webp" fetchpriority="high" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-  <noscript><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@700&display=swap" rel="stylesheet" /></noscript>
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Special+Elite&family=Noto+Sans:wght@400;700;800&family=Noto+Serif:wght@700&family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" /></noscript>
   
   <title>EMR Event Material Report & MEL Calculator</title>
   <style>
@@ -602,17 +602,109 @@
         position: relative;
       }
     }
-    #after-check-app { display: none; min-height: 100vh; padding: 28px 16px 48px; background: linear-gradient(180deg, #e6ecf3 0%, var(--bg-page) 100%); }
+    /* AFTER CHECK REPORT: diện mạo riêng, mọi quy tắc nằm trong #after-check-app */
+    #after-check-app {
+      --ac-ink: #13294b; --ac-blue: #2759e8; --ac-mint: #0f9f8c; --ac-sun: #ffcc4d;
+      --ac-paper: #eef3fb; --ac-line: #d9e2f1; --ac-muted: #55657f;
+      display: none; min-height: 100vh; padding: 24px 16px 56px; background: var(--ac-paper); color: var(--ac-ink);
+      font-family: "Be Vietnam Pro", "Noto Sans", system-ui, sans-serif;
+    }
     #after-check-app.visible { display: block; }
-    .ac-field { margin-bottom: 14px; max-width: 520px; }
-    .ac-title { margin: 22px 0 8px; font-size: 15px; }
-    .ac-hint { margin: 8px 0; font-size: 13px; }
-    #acVaeList { width: 100%; padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 13px/1.5 monospace; }
-    .ac-paste-label { display: block; font-weight: 600; }
-    #acPaste, #acFindings, #acClears { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
+    #after-check-app .container { max-width: 900px; }
+    #after-check-app button, #after-check-app input, #after-check-app select { font-family: inherit; }
+
+    /* đầu trang: phiếu check, tự điền theo dữ liệu nhập */
+    #after-check-app .ac-pass { background: var(--ac-blue); color: #fff; border-radius: 22px 22px 0 0; overflow: hidden; }
+    #after-check-app .ac-pass-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 28px 16px; }
+    #after-check-app .ac-pass h2 { margin: 0; font-size: clamp(22px, 4.4vw, 32px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; }
+    #after-check-app .homepage-nav-btn { background: #fff; color: var(--ac-ink); border: 0; border-radius: 999px; padding: 8px 16px; font-weight: 600; }
+    #after-check-app .homepage-nav-btn:hover { background: var(--ac-sun); }
+    #after-check-app .ac-pass-info { display: grid; grid-template-columns: 1fr 1.3fr 1.7fr; margin: 0; background: var(--ac-ink); border-top: 5px solid var(--ac-sun); }
+    #after-check-app .ac-pass-info > div { padding: 12px 28px 14px; min-width: 0; }
+    #after-check-app .ac-pass-info > div + div { border-left: 2px dashed rgba(255,255,255,.28); }
+    #after-check-app .ac-pass-info dt { font-size: 12px; color: #a9bde4; }
+    #after-check-app .ac-pass-info dd { margin: 2px 0 0; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+    /* các bước nối nhau theo thứ tự làm việc */
+    #after-check-app .ac-sheet { background: #fff; border: 1px solid var(--ac-line); border-top: 0; border-radius: 0 0 22px 22px; padding: 8px 28px 8px 76px; }
+    #after-check-app .ac-step { position: relative; padding: 22px 0 26px; }
+    #after-check-app .ac-step + .ac-step { border-top: 1px solid var(--ac-line); }
+    #after-check-app .ac-step::before { content: ""; position: absolute; left: -33px; top: 0; bottom: 0; width: 2px; background: var(--ac-line); }
+    #after-check-app .ac-step:first-child::before { top: 24px; }
+    #after-check-app .ac-step:last-child::before { bottom: auto; height: 24px; }
+    #after-check-app .ac-title { display: flex; align-items: center; min-height: 32px; margin: 0 0 14px; font-size: 17px; font-weight: 700; }
+    #after-check-app .ac-num { position: absolute; left: -48px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--ac-blue); color: var(--ac-blue); font-size: 14px; font-weight: 700; }
+    #after-check-app .ac-step.done .ac-num { background: var(--ac-mint); border-color: var(--ac-mint); color: #fff; font-size: 0; }
+    #after-check-app .ac-step.done .ac-num::after { content: "✓"; font-size: 17px; }
+
+    #after-check-app .ac-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    #after-check-app .ac-fields .ac-field:last-child { grid-column: 1 / -1; }
+    #after-check-app .ac-field { max-width: 520px; margin: 0; }
+    #after-check-app .emr-label { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--ac-ink); }
+    #after-check-app input[type="text"], #after-check-app select, #after-check-app textarea {
+      border: 1.5px solid var(--ac-line); border-radius: 12px; background-color: #f7f9fe; color: var(--ac-ink);
+    }
+    #after-check-app input[type="text"], #after-check-app select { min-height: 44px; font-size: 14px; }
+    #after-check-app input[type="text"]:hover, #after-check-app select:hover, #after-check-app textarea:hover { border-color: #9db4e6; }
+    #after-check-app input[type="text"]:focus, #after-check-app select:focus, #after-check-app textarea:focus {
+      outline: none; border-color: var(--ac-blue); background-color: #fff; box-shadow: 0 0 0 4px rgba(39,89,232,.16);
+    }
+    #after-check-app button:focus-visible { outline: 3px solid var(--ac-ink); outline-offset: 2px; }
+    #after-check-app #acHasFinding { max-width: 260px; }
+    #after-check-app .ac-range { display: flex; align-items: center; gap: 10px; }
+    #after-check-app .ac-range input { flex: 1; min-width: 0; }
+    #after-check-app .ac-range span { color: var(--ac-muted); font-size: 13px; }
+
+    #after-check-app .ac-hint { margin: 8px 0; font-size: 13px; color: var(--ac-muted); line-height: 1.6; }
+    #after-check-app .ac-paste-label { display: block; margin-top: 16px; font-weight: 600; color: var(--ac-ink); }
+    #after-check-app .ac-field + #acFindWrap { margin-top: 4px; }
+    #after-check-app textarea { display: block; width: 100%; padding: 11px 13px; resize: vertical; font: 12px/1.6 ui-monospace, Consolas, monospace; }
+    #after-check-app #acPaste, #after-check-app #acFindings, #after-check-app #acClears { border-style: dashed; border-color: #9db4e6; height: 150px; }
+    #after-check-app #acPaste:focus, #after-check-app #acFindings:focus, #after-check-app #acClears:focus { border-style: solid; border-color: var(--ac-blue); }
+    #after-check-app .ac-vae { display: flex; align-items: flex-start; gap: 10px; }
+    #after-check-app .ac-vae textarea { flex: 1; min-width: 0; height: 86px; color: var(--ac-muted); }
+    #after-check-app #acSummary:not(:empty), #after-check-app #acFindSummary:not(:empty), #after-check-app #acClearSummary:not(:empty) {
+      padding: 9px 13px; border-radius: 10px; background: #e2f6f2; color: #0b5d52; font-weight: 600;
+    }
+
+    #after-check-app .emr-action-btn { min-height: 40px; border-radius: 999px; border: 1.5px solid var(--ac-blue); background: #fff; color: var(--ac-blue); padding: 8px 18px; font-weight: 600; white-space: nowrap; }
+    #after-check-app .emr-action-btn:hover { background: #eaf0ff; }
+    #after-check-app #acExport { min-height: 52px; min-width: 260px; font-size: 15px; font-weight: 700; background: var(--ac-blue); color: #fff; }
+    #after-check-app #acExport:hover { background: #1c47c4; border-color: #1c47c4; }
+
+    #after-check-app .exp-scroll { border: 1px solid var(--ac-line); border-radius: 12px; overflow: auto; }
+    #after-check-app .exp-table { font-size: 12.5px; }
+    #after-check-app .exp-table th { background: var(--ac-paper); color: var(--ac-ink); text-transform: none; letter-spacing: 0; white-space: nowrap; }
     .ac-add-table { min-width: 720px; } .ac-add-table td:nth-child(1), .ac-add-table td:nth-child(2), .ac-add-table td:nth-child(4), .ac-add-table th { white-space: nowrap; overflow-wrap: normal; }
-        .ac-add-table input[type="text"] { width: 92px; text-transform: uppercase; }
-    .ac-add-table input.bad { border-color: #c0392b; background: #ffd9d9; }
+    #after-check-app .ac-add-table input[type="text"] { width: 96px; min-height: 36px; text-transform: uppercase; }
+    #after-check-app .ac-add-table input.bad { border-color: #c0392b; background: #ffd9d9; }
+    #after-check-app .status { border-radius: 12px; }
+    #after-check-app .status:empty { display: none; }
+
+    @media (max-width: 640px) {
+      #after-check-app { padding: 12px 10px 40px; }
+      #after-check-app .ac-pass-top { padding: 16px; }
+      #after-check-app .ac-pass-info { grid-template-columns: 1fr 1fr; }
+      #after-check-app .ac-pass-info > div { padding: 10px 16px; }
+      #after-check-app .ac-pass-info > div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 2px dashed rgba(255,255,255,.28); }
+      #after-check-app .ac-sheet { padding: 4px 16px; }
+      #after-check-app .ac-step::before { display: none; }
+      #after-check-app .ac-num { position: static; flex: none; margin-right: 10px; }
+      #after-check-app .ac-fields { grid-template-columns: 1fr; }
+      #after-check-app .ac-vae { flex-direction: column; }
+      #after-check-app .ac-vae textarea { flex: none; width: 100%; }
+      #after-check-app #acExport { width: 100%; min-width: 0; }
+      #after-check-app #acAddList table { min-width: 0; display: block; }
+      #after-check-app #acAddList thead { display: none; }
+      #after-check-app #acAddList tbody { display: block; }
+      #after-check-app #acAddList tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 10px 12px; border-bottom: 1px solid var(--ac-line); }
+      #after-check-app #acAddList td { display: block; padding: 0; border: 0; }
+      #after-check-app #acAddList td:nth-child(1):empty { display: none; }
+      #after-check-app #acAddList td:nth-child(3) { order: 1; flex: 1 0 100%; }
+      #after-check-app #acAddList td:nth-child(5) { order: 2; flex: 1 0 100%; text-align: left; }
+      #after-check-app #acAddList td:nth-child(5)::before { content: "ADD raise mới"; display: block; margin-bottom: 4px; font-weight: 600; }
+      #after-check-app #acAddList input[type="text"] { width: 100%; }
+    }
     #acFrom, #acTo { cursor: pointer; }
     .dp-box { width: min(330px, 100%); max-height: 100%; overflow: auto; background: #f1f1f1; border: 5px solid #c40000; border-top: 0; box-shadow: var(--shadow-md); font-size: 13px; color: #111; }
     .dp-title { display: flex; align-items: center; background: #c40000; color: #fff; font-weight: 700; font-size: 15px; padding: 7px 4px; }
@@ -636,9 +728,6 @@
     .dp-box .dp-day.today { font-weight: 700; color: #c40000; }
     .dp-box .dp-day.sel { box-shadow: inset 0 0 0 3px #8ea6e0; }
     .dp-actions { display: flex; justify-content: center; gap: 12px; padding: 12px; }
-    .ac-range { display: flex; align-items: center; gap: 10px; }
-    .ac-range input { flex: 1; min-width: 0; }
-    #acMsg:empty { display: none; }
     /* =====================================================================
        TRA CỨU PART NUMBER - phong cách vintage / giấy cổ
        ===================================================================== */
@@ -1965,16 +2054,21 @@
   <!-- TRANG AFTER CHECK REPORT -->
   <div id="after-check-app" aria-label="After Check Report">
     <div class="container">
-      <div style="display:flex; justify-content:flex-end; margin-bottom:12px;">
-        <button type="button" id="afterBackToHomeBtn" class="homepage-nav-btn">&#8962; Homepage</button>
-      </div>
-      <section class="card">
-        <div class="section-heading">
-          <div class="section-title-group">
-            <span class="section-dot"></span>
-            <h2 class="section-title">AFTER CHECK REPORT</h2>
-          </div>
+      <header class="ac-pass">
+        <div class="ac-pass-top">
+          <h2>After check report</h2>
+          <button type="button" id="afterBackToHomeBtn" class="homepage-nav-btn">&#8962; Homepage</button>
         </div>
+        <dl class="ac-pass-info">
+          <div><dt>A/C Reg</dt><dd id="acvReg">–</dd></div>
+          <div><dt>Check type</dt><dd id="acvCheck">–</dd></div>
+          <div><dt>Thời gian check</dt><dd id="acvDate">–</dd></div>
+        </dl>
+      </header>
+      <div class="ac-sheet">
+        <section class="ac-step" id="acStep1" aria-labelledby="acH1">
+          <h3 class="ac-title" id="acH1"><span class="ac-num">1</span>Thông tin check</h3>
+          <div class="ac-fields">
         <div class="field-group ac-field">
           <label class="emr-label" for="acReg">A/C Reg :</label>
           <input type="text" id="acReg" placeholder="Ví dụ: A618" autocomplete="off" />
@@ -1992,15 +2086,25 @@
           </div>
         </div>
 
-        <h3 class="ac-title">Tổng giờ công thực hiện</h3>
+          </div>
+        </section>
+
+        <section class="ac-step" id="acStep2" aria-labelledby="acH2">
+          <h3 class="ac-title" id="acH2"><span class="ac-num">2</span>Tổng giờ công thực hiện</h3>
         <p class="ac-hint">Lọc giờ công các mã VAE từ APN 1225 theo danh sách:</p>
-        <textarea id="acVaeList" rows="4" readonly></textarea>
-        <button type="button" id="acCopyVae" class="emr-action-btn">Copy danh sách</button>
+        <div class="ac-vae">
+          <textarea id="acVaeList" rows="4" readonly aria-label="Danh sách mã VAE"></textarea>
+          <button type="button" id="acCopyVae" class="emr-action-btn">Copy danh sách</button>
+        </div>
 
         <label class="ac-hint ac-paste-label" for="acPaste">Paste bảng giờ công lọc từ APN 1225</label>
         <textarea id="acPaste" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acSummary" class="ac-hint" role="status"></div>
 
+        </section>
+
+        <section class="ac-step" id="acStep3" aria-labelledby="acH3">
+          <h3 class="ac-title" id="acH3"><span class="ac-num">3</span>Findings</h3>
         <div class="field-group ac-field">
           <label class="emr-label" for="acHasFinding">Có finding? :</label>
           <select id="acHasFinding">
@@ -2026,6 +2130,10 @@
         </div>
         </div>
 
+        </section>
+
+        <section class="ac-step" id="acStep4" aria-labelledby="acH4">
+          <h3 class="ac-title" id="acH4"><span class="ac-num">4</span>ADD Clear</h3>
         <label class="ac-hint ac-paste-label" for="acClears">ADD Clear trong check (APN 58/Production/Closed lọc Special code CAB):</label>
         <textarea id="acClears" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acClearSummary" class="ac-hint" role="status"></div>
@@ -2036,10 +2144,14 @@
           </table>
         </div>
 
-        <h3 class="ac-title">Xuất báo cáo</h3>
+        </section>
+
+        <section class="ac-step ac-final" id="acStep5" aria-labelledby="acH5">
+          <h3 class="ac-title" id="acH5"><span class="ac-num">5</span>Xuất báo cáo</h3>
         <button type="button" id="acExport" class="emr-action-btn primary">Xuất file báo cáo</button>
         <div class="status" id="acMsg" role="status"></div>
-      </section>
+        </section>
+      </div>
     </div>
   </div>
 
@@ -5002,6 +5114,32 @@
       if (typeof loadEmrFileMap === "function") loadEmrFileMap();
       if (window.__loadPartCatalog) window.__loadPartCatalog();
     }, { timeout: 3000 });
+  </script>
+  <script>
+  (function () {
+    var app = document.getElementById("after-check-app");
+    var $ = function (id) { return document.getElementById(id); };
+    function set(id, text) { if ($(id).textContent !== text) $(id).textContent = text; }
+    function refresh() {
+      var reg = $("acReg").value.trim().toUpperCase(), type = $("acCheck").value.trim().toUpperCase();
+      var from = $("acFrom").value, to = $("acTo").value;
+      set("acvReg", reg || "–");
+      set("acvCheck", type || "–");
+      set("acvDate", from && to && from !== to ? from + " – " + to : from || to || "–");
+      var finding = $("acHasFinding").value;
+      var done = [
+        reg && type && from && to,
+        /^Đã nhận/.test($("acSummary").textContent),
+        finding === "no" || (finding === "yes" && /^Đã nhận/.test($("acFindSummary").textContent)),
+        /^Đã nhận/.test($("acClearSummary").textContent)
+      ];
+      done.forEach(function (ok, i) { $("acStep" + (i + 1)).classList.toggle("done", !!ok); });
+    }
+    ["input", "change", "click", "keyup"].forEach(function (type) {
+      document.addEventListener(type, function () { setTimeout(refresh, 0); }, true);
+    });
+    new MutationObserver(refresh).observe(app, { subtree: true, childList: true, characterData: true });
+  })();
   </script>
 </body>
 </html>
