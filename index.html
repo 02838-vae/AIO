@@ -609,7 +609,7 @@
     .ac-hint { margin: 8px 0; font-size: 13px; }
     #acVaeList { width: 100%; padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 13px/1.5 monospace; }
     .ac-paste-label { display: block; font-weight: 600; }
-    #acPaste, #acFindings { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
+    #acPaste, #acFindings, #acClears { width: 100%; padding: 9px 11px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-md); font: 12px/1.6 monospace; resize: vertical; }
     .ac-add-table { min-width: 720px; } .ac-add-table td:nth-child(1), .ac-add-table td:nth-child(2), .ac-add-table td:nth-child(4), .ac-add-table th { white-space: nowrap; overflow-wrap: normal; }
         .ac-add-table input[type="text"] { width: 92px; text-transform: uppercase; }
     .ac-add-table input.bad { border-color: #c0392b; background: #ffd9d9; }
@@ -2001,6 +2001,16 @@
             </table>
           </div>
         </div>
+        </div>
+
+        <label class="ac-hint ac-paste-label" for="acClears">ADD Clear trong check (APN 58/Production/Closed lọc Special code CAB):</label>
+        <textarea id="acClears" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
+        <div id="acClearSummary" class="ac-hint" role="status"></div>
+        <div id="acClearList" class="exp-scroll hidden">
+          <table class="exp-table ac-add-table">
+            <thead><tr><th>ADD</th><th>W/O</th><th>Description</th><th>Team</th></tr></thead>
+            <tbody id="acClearBody"></tbody>
+          </table>
         </div>
 
         <h3 class="ac-title">Xuất báo cáo</h3>
@@ -3794,14 +3804,67 @@
       $("acFindings").addEventListener("paste", (e) => { e.target.select(); });
       $("acFindings").addEventListener("input", summarizeFindings);
 
-      /* Dựng lại sheet báo cáo để mục III và IV có đúng số dòng, giữ định dạng và ô gộp */
-      function fillFindings(sheet, list) {
+      /* ---- ADD clear (APN 58 / Production / Closed): mục I ----
+         Chỉ lấy SEQ 7.x có số ADD ở đầu tiêu đề (C1220, ADD C1242...) hoặc mã ...-CATx-CAB / IFE */
+      let clears = [];
+
+      function parseClears(text) {
+        const src = text.replace(/\r/g, "");
+        const marks = [...src.matchAll(/^([,\t])(\d+(?:\.\d+)*)\1/gm)];
+        const list = [];
+        const bad = [];
+        marks.forEach((m, i) => {
+          const [, d, seq] = m;
+          if (!seq.startsWith("7.")) return;
+          const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length);
+          const wo = body.match(/^(\d{5,})[,\t]/);
+          if (!wo) return; /* task card, không phải workorder */
+          const cut = body.indexOf(d + wo[1] + " / ");
+          if (cut < 0) { bad.push(seq); return; }
+          const title = body.slice(wo[0].length, cut).replace(/^"|"$/g, "").replace(/\s+/g, " ").trim();
+          const add = title.match(/^(?:ADD\s+)?([BC]\d{2,5})\b[.\s:-]*/i);
+          const code = title.match(/-\s*CAT\s*\d\s*-\s*(CAB|IFE)\b[.\s:-]*/i);
+          if (!add && !code) return;
+          /* Mô tả: phần sau mã CAT; nếu không có thì bỏ số ADD và phần @MPS */
+          let desc = code ? title.slice(code.index + code[0].length) : "";
+          if (!desc) desc = title.slice(add ? add[0].length : 0).split("@MPS")[0];
+          list.push({
+            add: add ? add[1].toUpperCase() : "",
+            wo: wo[1],
+            desc: desc.split(/WORKORDER REFERENCE/i)[0].trim().replace(/[\s.]+$/, "") || title,
+            team: code ? code[1].toUpperCase() : ""
+          });
+        });
+        return { list, bad, rows: marks.length };
+      }
+
+      function summarizeClears() {
+        const text = $("acClears").value;
+        const { list, bad, rows } = parseClears(text);
+        clears = bad.length ? [] : list;
+        status("");
+        const out = $("acClearSummary");
+        if (!text.trim()) out.textContent = "";
+        else if (bad.length) out.textContent = `Không đọc được SEQ ${bad.slice(0, 8).join(", ")}. Hãy copy trọn các dòng rồi dán lại.`;
+        else if (!rows) out.textContent = "Không nhận ra dữ liệu. Hãy copy trọn các dòng rồi dán lại.";
+        else out.textContent = `Đã nhận ${clears.length} ADD clear.`;
+        $("acClearList").classList.toggle("hidden", !clears.length);
+        $("acClearBody").innerHTML = clears.map((x) => `<tr><td>${esc(x.add)}</td><td>${esc(x.wo)}</td><td>${esc(x.desc)}</td><td>${x.team}</td></tr>`).join("");
+      }
+
+      $("acClears").addEventListener("paste", (e) => { e.target.select(); });
+      $("acClears").addEventListener("input", summarizeClears);
+
+      /* Dựng lại sheet báo cáo để mục I, III và IV có đúng số dòng, giữ định dạng và ô gộp */
+      function fillFindings(sheet, list, cleared) {
         const total = sheet.rowCount;
         const width = sheet.columnCount;
         const find = (label) => {
           for (let r = 1; r <= total; r++) if (String(sheet.getCell(r, 1).value || "").trim() === label) return r;
           throw new Error("File mẫu không đúng: không thấy mục " + label);
         };
+        const one = find("I.");
+        const two = find("II.");
         const three = find("III.");
         const four = find("IV.");
         const five = find("V.");
@@ -3838,8 +3901,15 @@
           const values = x ? [i + 1, isIV && x.add ? x.desc : x.title, isIV ? pick(x).no : x.seq, x.wo, "", x.status, ""] : [1, "NIL"];
           return { height: base.height, cells: base.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
         });
+        /* Mục I: ADD clear, STATUS đều CLOSED */
+        const clearRows = (cleared.length ? cleared : [null]).map((x, i) => {
+          const base = x ? proto : nil;
+          const values = x ? [i + 1, x.desc, x.add, x.wo, x.team, "CLOSED", ""] : [1, "NIL"];
+          return { height: base.height, cells: base.cells.map((c, k) => ({ value: values[k] ?? null, style: c.style })) };
+        });
         const layout = [
-          ...snap.slice(0, three + 1), ...dataRows(nrc, false),
+          ...snap.slice(0, one + 1), ...clearRows,
+          ...snap.slice(two - 1, three + 1), ...dataRows(nrc, false),
           ...snap.slice(four - 1, four + 1), ...dataRows(adds, true),
           ...snap.slice(five - 1)
         ];
@@ -3903,7 +3973,9 @@
           return [i + 1, outsource ? "Vệ sinh thuê ngoài" : p.name, p.id, outsource ? "Thuê ngoài" : p.team, p.minutes / 1440];
         });
         fillSheet(staff, staffRows, 5, 5, "[h]:mm");
-        fillFindings(report, hasFinding === "yes" ? findings : []);
+        if ($("acClears").value.trim() && !parseClears($("acClears").value).rows) throw new Error("Bảng ADD Clear không đúng dữ liệu, hãy dán lại.");
+        if (parseClears($("acClears").value).bad.length) throw new Error("Bảng ADD Clear còn dòng không đọc được, hãy dán lại.");
+        fillFindings(report, hasFinding === "yes" ? findings : [], clears);
         centerTitles(report);
         await download(book, reportName(reg, check, from, to));
       }
