@@ -630,7 +630,10 @@
     #after-check-app .ac-step { position: relative; padding: 22px 0 26px; }
     #after-check-app .ac-step + .ac-step { border-top: 1px solid var(--ac-line); }
     #after-check-app .ac-step::before { content: ""; position: absolute; left: -33px; top: 0; bottom: 0; width: 2px; background: var(--ac-line); }
-    #after-check-app .ac-step:first-child::before { top: 24px; }
+    #after-check-app #acStep1::before { top: 24px; }
+    #after-check-app .ac-reset { display: flex; justify-content: center; margin-left: -48px; padding: 10px 0 18px; border-bottom: 1px solid var(--ac-line); }
+    #after-check-app #acReset { border-color: #c8372d; color: #b32b22; white-space: normal; }
+    #after-check-app #acReset:hover { background: #fdecea; }
     #after-check-app .ac-step:last-child::before { bottom: auto; height: 24px; }
     #after-check-app .ac-title { display: flex; align-items: center; min-height: 32px; margin: 0 0 14px; font-size: 17px; font-weight: 700; }
     #after-check-app .ac-num { position: absolute; left: -48px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff; border: 2px solid var(--ac-blue); color: var(--ac-blue); font-size: 14px; font-weight: 700; }
@@ -688,6 +691,7 @@
       #after-check-app .ac-pass-info > div { padding: 10px 16px; }
       #after-check-app .ac-pass-info > div:last-child { grid-column: 1 / -1; border-left: 0; border-top: 2px dashed rgba(255,255,255,.28); }
       #after-check-app .ac-sheet { padding: 4px 16px; }
+      #after-check-app .ac-reset { margin-left: 0; }
       #after-check-app .ac-step::before { display: none; }
       #after-check-app .ac-num { position: static; flex: none; margin-right: 10px; }
       #after-check-app .ac-fields { grid-template-columns: 1fr; }
@@ -2066,6 +2070,9 @@
         </dl>
       </header>
       <div class="ac-sheet">
+        <div class="ac-reset">
+          <button type="button" id="acReset" class="emr-action-btn">Xóa thông tin tàu hiện tại</button>
+        </div>
         <section class="ac-step" id="acStep1" aria-labelledby="acH1">
           <h3 class="ac-title" id="acH1"><span class="ac-num">1</span>Thông tin check</h3>
           <div class="ac-fields">
@@ -4234,6 +4241,19 @@
         centerTitles(report);
         await download(book, reportName(reg, check, from, to));
       }
+
+      /* Xóa toàn bộ dữ liệu của tàu đang làm để bắt đầu lại; danh sách VAE giữ nguyên */
+      $("acReset").addEventListener("click", async () => {
+        if (!(await askBox("Xóa toàn bộ thông tin tàu hiện tại để làm lại từ đầu?", { yes: "Xóa", no: "Hủy" }))) return;
+        ["acReg", "acCheck", "acFrom", "acTo", "acPaste", "acHasFinding", "acFindings", "acClears"].forEach((id) => { $(id).value = ""; });
+        picks.clear();
+        summarize();
+        summarizeFindings();
+        summarizeClears();
+        $("acFindWrap").classList.add("hidden");
+        window.scrollTo(0, 0);
+        $("acReg").focus();
+      });
 
       $("acExport").addEventListener("click", async () => {
         $("acExport").disabled = true;
