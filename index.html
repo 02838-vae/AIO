@@ -635,6 +635,7 @@
     #after-check-app #acReset { border-color: #c8372d; color: #b32b22; white-space: normal; }
     #after-check-app #acReset:hover { background: #fdecea; }
     #after-check-app .ac-step:has(+ .ac-step.hidden)::before { bottom: auto; height: 24px; }
+    #after-check-app #acSummary.bad:not(:empty), #after-check-app #acFindSummary.bad:not(:empty), #after-check-app #acClearSummary.bad:not(:empty), #after-check-app #acTaskSummary.bad:not(:empty) { background: #fdecea; color: #a02a22; }
     #after-check-app .ac-sub { margin: 0; font-size: 14px; font-weight: 700; color: var(--ac-blue); }
     #after-check-app textarea#acTasks { height: 150px; border-style: dashed; border-color: #9db4e6; }
     #after-check-app textarea#acTasks:focus { border-style: solid; border-color: var(--ac-blue); }
@@ -3898,7 +3899,8 @@
           const [, d, seq = "", wo] = m;
           const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length);
           const cut = body.indexOf(d + wo + " / ");
-          const status = body.match(new RegExp(d + "([^,\\t\\n]+)" + d + "\\d+:\\d\\d" + d + "T: \\d+; O:"));
+          /* Cột giờ trước "T: 0; O: 0" có hoặc không tùy cách bày cột của từng tài khoản AMOS */
+          const status = body.match(new RegExp(d + "([^,\\t\\n]+)" + d + "(?:\\d+:\\d\\d" + d + ")?T: \\d+; O:"));
           if (cut < 0 || !status) { bad.push(wo); return; }
           const title = body.slice(0, cut).replace(/^"|"$/g, "").replace(/\s+/g, " ").trim();
           const add = title.match(/^ADD\s+([A-Z]{1,2}\d+)\s*(.*)$/i);
@@ -5371,6 +5373,10 @@
         finding === "no" || (finding === "yes" && /^Đã nhận/.test($("acFindSummary").textContent)),
         /^Đã nhận/.test($("acClearSummary").textContent)
       ];
+      ["acSummary", "acFindSummary", "acClearSummary", "acTaskSummary"].forEach(function (id) {
+        var text = $(id).textContent;
+        $(id).classList.toggle("bad", !!text && !/^Đã nhận/.test(text));
+      });
       done.forEach(function (ok, i) { $("acStep" + (i + 1)).classList.toggle("done", !!ok); });
     }
     ["input", "change", "click", "keyup"].forEach(function (type) {
