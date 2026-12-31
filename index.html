@@ -4360,9 +4360,11 @@
           const f = d === "," ? "," : "\\t";
           const closed = [...body.matchAll(new RegExp(f + "(VAE\\w+)" + f + "\\d{1,2}\\.\\w{3}\\.\\d{4}" + f + "Performed(?=" + f + "|\\s|$)", "gi"))].pop();
           const weekly = /WEEKLY CHECK TYPE/i.test(body.slice(0, 300));
-          if (!own && !other && !weekly) return;
+          /* SEQ 7. chỉ lấy workorder có tiêu đề NRCC, vào bảng công việc phát sinh từ đơn vị khác */
+          const nrcc = /^7\./.test(seq) && /^\d{5,}[,\t][^\n]*?\bNRCC/i.test(body);
+          if (!own && !other && !weekly && !nrcc) return;
           /* Chỉ SEQ 2, 3 lọc theo người đóng; WEEKLY CHECK luôn tính; SEQ 10 lọc theo bảng giờ công */
-          const byCloser = own && !weekly;
+          const byCloser = (own && !weekly) || nrcc;
           if (byCloser && closed && !closers.has(closed[1].toUpperCase())) return;
           const code = body.slice(0, body.indexOf(d));
           const rest = body.slice(code.length + 1);
@@ -4376,7 +4378,8 @@
           list.push({
             seq,
             weekly,
-            other: other && !weekly,
+            other: (other && !weekly) || nrcc,
+            nrcc,
             code,
             title: title[1].replace(/^"|"$/g, "").replace(/\s+/g, " ").trim(),
             wo: order ? order[1] : "",
@@ -4469,7 +4472,7 @@
       function appendix1() {
         const all = tasks.map((x) => ({ ...x, names: x.weekly ? weeklyPeople() : performers(x) }));
         const main = all.filter((x) => !x.other);
-        const other = all.filter((x) => x.other && x.names.length);
+        const other = all.filter((x) => x.other && (x.names.length || x.nrcc));
         const links = linkFindings([...main, ...other]);
         return { main, other, links };
       }
@@ -4481,7 +4484,7 @@
         const out = $("acTaskSummary");
         const { main, other, links } = appendix1();
         const all = [...main, ...other];
-        const empty = main.filter((x) => !x.names.length).length;
+        const empty = all.filter((x) => !x.names.length).length;
         const lack = all.filter((x) => x.norm === null || x.plan === null || x.done === null).length;
         if (!text.trim()) out.textContent = "";
         else if (!rows) out.textContent = "Không nhận ra dữ liệu. Hãy copy trọn các dòng rồi dán lại.";
