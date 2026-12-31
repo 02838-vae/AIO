@@ -645,7 +645,7 @@
     #after-check-app #acTaskSummary:not(:empty) { padding: 9px 13px; border-radius: 10px; background: #e2f6f2; color: #0b5d52; font-weight: 600; }
     #after-check-app #acTaskList { max-height: 380px; margin-bottom: 14px; }
     #after-check-app .ac-task-table { min-width: 760px; }
-    #after-check-app .ac-task-table td:nth-child(1) { white-space: nowrap; } #after-check-app .ac-task-table th { white-space: normal; } #after-check-app .ac-task-table td:nth-child(2) { min-width: 110px; overflow-wrap: normal; word-break: normal; } #after-check-app .ac-task-table td:nth-child(3) { width: 40%; min-width: 220px; } #after-check-app .ac-task-table td:nth-child(7) { min-width: 140px; text-align: left; font-weight: 400; }
+    #after-check-app .ac-task-table td:nth-child(1) { white-space: nowrap; } #after-check-app .ac-task-table th { white-space: normal; } #after-check-app .ac-task-table td:nth-child(2) { min-width: 110px; overflow-wrap: normal; word-break: normal; } #after-check-app .ac-task-table td:nth-child(3) { width: 40%; min-width: 220px; } #after-check-app .ac-task-table td:nth-child(7) { min-width: 140px; text-align: center; font-weight: 400; } #after-check-app .ac-task-table tr.ac-total td { color: #c00000; font-weight: 700; text-align: left; } #after-check-app .ac-task-table tr.ac-group td { background: var(--ac-paper); font-weight: 700; text-align: left; white-space: normal; width: auto; }
     #after-check-app #acExport5 { display: block; margin-top: 14px; min-height: 52px; min-width: 260px; font-size: 15px; font-weight: 700; background: var(--ac-blue); color: #fff; }
     #after-check-app #acExport5:hover { background: #1c47c4; border-color: #1c47c4; }
     #after-check-app .ac-step:last-child::before { bottom: auto; height: 24px; }
@@ -2184,7 +2184,7 @@
           <div id="acTaskSummary" class="ac-hint" role="status"></div>
           <div id="acTaskList" class="exp-scroll hidden">
             <table class="exp-table ac-task-table">
-              <thead><tr><th>SEQ</th><th>Task/WO</th><th>Nội dung</th><th>MH định mức</th><th>MH kế hoạch</th><th>MH thực hiện</th><th>Người thực hiện</th></tr></thead>
+              <thead><tr><th>SEQ</th><th>Task/WO</th><th>Nội dung</th><th>MH định mức</th><th>MH kế hoạch</th><th>MH thực hiện</th><th>Người thực hiện</th><th>Số NRC</th><th>Ghi chú</th></tr></thead>
               <tbody id="acTaskBody"></tbody>
             </table>
           </div>
@@ -3341,7 +3341,6 @@
       { "type": "Hóa chất", "refPn": "", "pn": "JMS0906-4A", "desc": "SEALANT", "pickslip": "425917", "snBatch": "RNWINA052673169", "exp": "23/08/2027" },
       { "type": "Hóa chất", "refPn": "", "pn": "JMS0906-3C", "desc": "SEALANT", "pickslip": "405378", "snBatch": "RNWIN2192652825", "exp": "02/06/2027" },
       { "type": "Hóa chất", "refPn": "", "pn": "H0NEY-BEE-60", "desc": "CLEANER", "pickslip": "448448", "snBatch": "26C07MEG", "exp": "03/03/2028" },
-      { "type": "Hóa chất", "refPn": "", "pn": "CC-332", "desc": "LEATHER CLEANER", "pickslip": "453418", "snBatch": "17JUL2024A", "exp": "17/07/2029" },
       { "type": "Tool", "refPn": "", "pn": "QD1R50", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "QD1R50A", "desc": "TORQUE", "pickslip": "", "snBatch": "", "exp": null },
       { "type": "Tool", "refPn": "", "pn": "508668-201", "desc": "V23 SYSTEM DIAGNOSTIC", "pickslip": "", "snBatch": "", "exp": null },
@@ -3664,7 +3663,7 @@
           /* Trong lúc chờ, phiên có thể đã hết hạn hoặc người dùng đã tắt đèn */
           if (btn.closest(".stage-hidden") || overlay.classList.contains("fade-out")) return;
           document.getElementById("acVaeList").value = data.vae || "";
-          window.__acSetData(data.teams, data.template, data.template5);
+          window.__acSetData(data.teams, data.template, data.template5, data.staff);
           document.getElementById("acVaeList").placeholder = "Chưa có danh sách: hãy cập nhật Code.gs và triển khai phiên bản mới.";
           overlay.classList.add("fade-out");
           app.classList.add("visible");
@@ -3694,6 +3693,7 @@
       let teams = {};
       let template = "";
       let template5 = "";
+      let staff = {};
       try { localStorage.removeItem("emr_after_template_v1"); } catch (e) { /* bỏ qua */ }
 
       const show = (id, msg, isError = false) => {
@@ -3785,7 +3785,7 @@
       $("acPaste").addEventListener("paste", (e) => { e.target.select(); });
       $("acPaste").addEventListener("input", summarize);
       $("acReg").addEventListener("input", summarize);
-      window.__acSetData = (map, file, file5) => { teams = map || {}; template = file || ""; template5 = file5 || ""; summarize(); };
+      window.__acSetData = (map, file, file5, people) => { teams = map || {}; template = file || ""; template5 = file5 || ""; staff = people || {}; summarize(); };
 
       $("acCopyVae").addEventListener("click", async () => {
         const area = $("acVaeList");
@@ -4317,11 +4317,16 @@
         const bad = [];
         marks.forEach((m, i) => {
           const [, d, seq] = m;
-          if (!/^[23]\./.test(seq)) return;
+          const own = /^[23]\./.test(seq);
+          const other = /^10\./.test(seq);
           const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length).trimEnd();
           const f = d === "," ? "," : "\\t";
           const closed = [...body.matchAll(new RegExp(f + "(VAE\\w+)" + f + "\\d{1,2}\\.\\w{3}\\.\\d{4}" + f + "Performed(?=" + f + "|\\s|$)", "gi"))].pop();
-          if (closed && !closers.has(closed[1].toUpperCase())) return;
+          const weekly = /WEEKLY CHECK TYPE/i.test(body.slice(0, 300));
+          if (!own && !other && !weekly) return;
+          /* Chỉ SEQ 2, 3 lọc theo người đóng; WEEKLY CHECK luôn tính; SEQ 10 lọc theo bảng giờ công */
+          const byCloser = own && !weekly;
+          if (byCloser && closed && !closers.has(closed[1].toUpperCase())) return;
           const code = body.slice(0, body.indexOf(d));
           const rest = body.slice(code.length + 1);
           let title = rest.match(new RegExp("^([\\s\\S]*?)" + f + "\\d{1,3}" + f + "[A-Za-z][A-Za-z ]*Taskcard" + f));
@@ -4329,7 +4334,7 @@
             const cut = rest.indexOf(d + code + " / "); /* dòng là workorder */
             title = cut < 0 ? null : [null, rest.slice(0, cut)];
           }
-          if (!closed || !code || !title) { bad.push(seq); return; }
+          if ((byCloser && !closed) || !code || !title) { bad.push(seq); return; }
           const date = "\\d{1,2}\\.\\w{3}\\.\\d{4} \\d\\d:\\d\\d";
           const time = "(\\d+:\\d\\d)";
           const find = (pattern) => (body.match(new RegExp(pattern)) || [])[1];
@@ -4338,9 +4343,11 @@
           const plan = find(f + date + f + time + "(?=" + f + ")");
           const done = find(f + booked + f + time + "(?=" + f + "|\\s|$)");
           const minutes = (t) => (t ? +t.split(":")[0] * 60 + +t.split(":")[1] : null);
-          const order = body.match(/(?:MET|WO|ME)\.(\d{5,})/);
+          const order = body.match(/(?:MET|JCA|WO|ME)\.(\d{5,})/);
           list.push({
             seq,
+            weekly,
+            other: other && !weekly,
             code,
             title: title[1].replace(/^"|"$/g, "").replace(/\s+/g, " ").trim(),
             wo: order ? order[1] : "",
@@ -4374,25 +4381,77 @@
 
       let tasks = [];
 
+      /* WEEKLY CHECK: 2 người có tham gia tàu, chứng chỉ CAB/IFE cao nhất, bằng nhau thì nhiều giờ công hơn */
+      function weeklyPeople() {
+        const people = new Map();
+        acRecords().forEach((x) => {
+          if (x.id === "VAEOUCS1") return;
+          const p = people.get(x.id) || { name: (x.last + " " + x.first).trim(), minutes: 0 };
+          p.minutes += x.minutes;
+          const info = staff[x.id] || [];
+          p.level = Math.max(+info[2] || 0, +info[3] || 0);
+          people.set(x.id, p);
+        });
+        return [...people.values()].sort((a, b) => b.level - a.level || b.minutes - a.minutes).slice(0, 2).map((p) => p.name);
+      }
+
+      /* Finding (bảng ở bước Findings) ghi mã task trong tiêu đề: đếm NRC và số ADD raise cho đúng task đó */
+      function linkFindings(rows) {
+        const flat = (v) => String(v).toUpperCase().replace(/\s+/g, " ").trim();
+        const item = (v) => (flat(v).match(/\bITEM (\w+)/) || [])[1] || "";
+        const source = $("acHasFinding").value === "yes" ? findings : [];
+        let linked = 0;
+        rows.forEach((x) => { x.nrc = 0; x.adds = 0; });
+        source.forEach((f) => {
+          const title = flat(f.title);
+          const hit = rows.filter((x) => {
+            if (x.weekly) return false;
+            const code = flat(x.code).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            return new RegExp("(^|[^\\w-])" + code + "(?![\\w-])").test(title);
+          });
+          if (!hit.length) return;
+          const x = hit.find((t) => item(t.title) === item(title)) || hit[0];
+          x.nrc += 1;
+          if (isSectionIV(f) && pick(f).no) x.adds += 1;
+          linked += 1;
+        });
+        return { linked, total: source.length };
+      }
+
+      function appendix1() {
+        const all = tasks.map((x) => ({ ...x, names: x.weekly ? weeklyPeople() : performers(x) }));
+        const main = all.filter((x) => !x.other);
+        const other = all.filter((x) => x.other && x.names.length);
+        const links = linkFindings([...main, ...other]);
+        return { main, other, links };
+      }
+
       function renderTasks() {
         const text = $("acTasks").value;
         const { list, bad, rows } = parseTasks(text);
         tasks = list;
         const out = $("acTaskSummary");
-        const named = list.map((x) => performers(x));
-        const empty = named.filter((n) => !n.length).length;
-        const lack = list.filter((x) => x.norm === null || x.plan === null || x.done === null).length;
+        const { main, other, links } = appendix1();
+        const all = [...main, ...other];
+        const empty = main.filter((x) => !x.names.length).length;
+        const lack = all.filter((x) => x.norm === null || x.plan === null || x.done === null).length;
         if (!text.trim()) out.textContent = "";
         else if (!rows) out.textContent = "Không nhận ra dữ liệu. Hãy copy trọn các dòng rồi dán lại.";
         else {
-          out.textContent = `Đã nhận ${list.length} task/WO.` +
+          out.textContent = `Đã nhận ${main.length} standard task/WO, ${other.length} task/WO đơn vị khác.` +
+            (links.total ? ` Đã ghép ${links.linked}/${links.total} finding vào task.` : "") +
             (empty ? ` ${empty} task/WO chưa có người thực hiện trong bảng giờ công.` : "") +
             (lack ? ` ${lack} task/WO thiếu cột giờ công (EstMH, Planned Duration hoặc Prod. Booked MH).` : "") +
+            (main.some((x) => x.weekly) && !Object.keys(staff).length ? " Chưa có dữ liệu chứng chỉ: hãy cập nhật Code.gs." : "") +
             (bad.length ? ` Không đọc được SEQ ${bad.slice(0, 8).join(", ")}.` : "");
         }
-        $("acTaskList").classList.toggle("hidden", !list.length);
+        $("acTaskList").classList.toggle("hidden", !all.length);
         const h = (v) => (v === null ? "" : hhmm(v));
-        $("acTaskBody").innerHTML = list.map((x, i) => `<tr><td>${x.seq}</td><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${h(x.norm)}</td><td>${h(x.plan)}</td><td>${h(x.done)}</td><td>${esc(named[i].join(", "))}</td></tr>`).join("");
+        const line = (x) => `<tr><td>${x.seq}</td><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${h(x.norm)}</td><td>${h(x.plan)}</td><td>${h(x.done)}</td>` +
+          `<td>${esc(x.names.join(", "))}</td><td>${x.nrc || ""}</td><td>${x.adds ? "Raise " + x.adds + " ADD" : ""}</td></tr>`;
+        const total = (rowsOf) => `<tr class="ac-total"><td></td><td colspan="4">Total MHR thực hiện</td><td>${hhmm(rowsOf.reduce((n, x) => n + (x.done || 0), 0))}</td><td colspan="3"></td></tr>`;
+        $("acTaskBody").innerHTML = main.map(line).join("") + total(main) +
+          `<tr class="ac-group"><td colspan="9">Công việc phát sinh từ đơn vị khác</td></tr>` + other.map(line).join("") + total(other);
       }
 
       function status5(message, isError = false) {
@@ -4401,12 +4460,15 @@
       }
 
       /* Bảng đầu của Phụ lục 1 (trên dòng CÔNG VIỆC PHÁT SINH TỪ ĐƠN VỊ KHÁC) co giãn theo số task */
-      function fillAppendix1(sheet, list) {
+      function fillAppendix1(sheet, main, others) {
         const total = sheet.rowCount;
         const width = sheet.columnCount;
-        let other = 0;
-        for (let r = 1; r <= total && !other; r++) if (String(sheet.getCell(r, 1).value || "").startsWith("CÔNG VIỆC PHÁT SINH")) other = r;
-        if (!other) throw new Error("File mẫu không đúng: thiếu dòng CÔNG VIỆC PHÁT SINH TỪ ĐƠN VỊ KHÁC.");
+        let head = 0;
+        for (let r = 1; r <= total && !head; r++) if (String(sheet.getCell(r, 1).value || "").startsWith("CÔNG VIỆC PHÁT SINH")) head = r;
+        if (!head) throw new Error("File mẫu không đúng: thiếu dòng CÔNG VIỆC PHÁT SINH TỪ ĐƠN VỊ KHÁC.");
+        let end = head;
+        while (end < total && sheet.getCell(end + 1, 1).border && sheet.getCell(end + 1, 1).border.left &&
+          !String(sheet.getCell(end + 1, 1).value || "").startsWith("Hướng dẫn")) end += 1;
         const merges = (sheet.model.merges || []).slice();
         const snap = [];
         for (let r = 1; r <= total; r++) {
@@ -4419,20 +4481,41 @@
         }
         merges.forEach((m) => sheet.unMergeCells(m));
         const FIRST = 4;
-        const proto = snap[FIRST - 1];
         const hours = (v) => (v === null ? "" : Math.round(v / 0.6) / 100);
-        const data = list.map((x, i) => {
-          const values = [i + 1, x.code, x.title, hours(x.norm), hours(x.plan), hours(x.done), x.names.join(", ")];
-          const lines = Math.max(Math.ceil(x.title.length / 80), Math.ceil(values[6].length / 75), 1);
-          return {
-            height: Math.max(27.75, lines * 14 + 6),
-            cells: proto.cells.map((p, c) => ({
-              value: c < values.length ? values[c] : null,
-              style: c === 2 || c === 6 ? { ...p.style, alignment: { horizontal: "left", vertical: "middle", wrapText: true } } : p.style
-            }))
-          };
-        });
-        const layout = [...snap.slice(0, FIRST - 1), ...data, ...snap.slice(other - 1)];
+        const centered = { horizontal: "center", vertical: "middle", wrapText: true };
+        /* Một bảng: các dòng task rồi một dòng Total MHR thực hiện chữ đỏ. start = số dòng Excel đầu bảng */
+        const block = (list, proto, start) => {
+          const rows = list.map((x, i) => {
+            const values = [i + 1, x.code, x.title, hours(x.norm), hours(x.plan), hours(x.done), x.names.join(", "),
+              x.nrc || "", x.adds ? `Raise ${x.adds} ADD` : ""];
+            const lines = Math.max(Math.ceil(x.title.length / 80), Math.ceil(values[6].length / 75), 1);
+            return {
+              height: Math.max(27.75, lines * 14 + 6),
+              cells: proto.cells.map((p, c) => {
+                let style = p.style;
+                if (c === 2) style = { ...style, alignment: { horizontal: "left", vertical: "middle", wrapText: true } };
+                if (c === 6 || c === 8) style = { ...style, alignment: centered };
+                if (c === 7) style = { ...style, numFmt: "General", alignment: centered };
+                return { value: c < values.length ? values[c] : null, style };
+              })
+            };
+          });
+          const sum = list.reduce((n, x) => n + (x.done === null ? 0 : hours(x.done)), 0);
+          const result = Math.round(sum * 100) / 100;
+          rows.push({
+            height: 27.75,
+            cells: proto.cells.map((p, c) => {
+              const style = { ...p.style, font: { ...p.style.font, bold: true, color: { argb: "FFFF0000" } } };
+              if (c === 1) return { value: "Total MHR thực hiện", style: { ...style, alignment: centered } };
+              if (c === 5) return { value: list.length ? { formula: `SUM(F${start}:F${start + list.length - 1})`, result } : 0, style };
+              return { value: null, style };
+            })
+          });
+          return rows;
+        };
+        const first = block(main, snap[FIRST - 1], FIRST);
+        const second = block(others, snap[head], FIRST + first.length + 1);
+        const layout = [...snap.slice(0, FIRST - 1), ...first, snap[head - 1], ...second, ...snap.slice(end)];
         for (let r = 1; r <= Math.max(total, layout.length); r++) {
           const src = layout[r - 1];
           sheet.getRow(r).height = src ? src.height : undefined;
@@ -4444,7 +4527,9 @@
         }
         const moved = new Map();
         layout.forEach((row, i) => { if (row.from) moved.set(row.from, i + 1); });
-        merges.forEach((m) => sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n))));
+        merges.forEach((m) => {
+          if (m.match(/\d+/g).every((n) => moved.has(+n))) sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n)));
+        });
       }
 
       /* Số WP lấy từ cột W/P của bảng giờ công */
@@ -4459,6 +4544,9 @@
       $("acTasks").addEventListener("input", () => { status5(""); renderTasks(); });
       $("acPaste").addEventListener("input", renderTasks);
       $("acReg").addEventListener("input", renderTasks);
+      $("acFindings").addEventListener("input", renderTasks);
+      $("acHasFinding").addEventListener("change", renderTasks);
+      $("acAddBody").addEventListener("input", renderTasks);
 
       $("acExport5").addEventListener("click", async () => {
         const reg = $("acReg").value.trim().toUpperCase();
@@ -4477,7 +4565,8 @@
           const book = new window.ExcelJS.Workbook();
           await book.xlsx.load(Uint8Array.from(atob(template5), (c) => c.charCodeAt(0)).buffer);
           const sheet = getSheet(book, "Phu luc 1");
-          fillAppendix1(sheet, tasks.map((x) => ({ ...x, names: performers(x) })));
+          const { main, other } = appendix1();
+          fillAppendix1(sheet, main, other);
           const period = from.text === to.text ? from.text : `${from.text} - ${to.text}`;
           sheet.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`;
           book.views = [{ ...(book.views && book.views[0]), activeTab: 0, firstSheet: 0 }];
