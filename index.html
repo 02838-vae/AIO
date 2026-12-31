@@ -4404,7 +4404,11 @@
         rows.forEach((x) => { x.nrc = 0; x.adds = 0; });
         source.forEach((f) => {
           const title = flat(f.title);
-          const hit = rows.filter((x) => {
+          /* NRC của WEEKLY CHECK: finding SEQ 9. ghi "32S/787/350/ATR WEEKLY" và có giờ công của VAE tham gia */
+          const fromWeekly = /^9\./.test(f.seq) && /(32S|787|350|ATR)[\s-]*WEEKLY/.test(title) &&
+            performers({ code: f.wo, title: f.title, wo: f.wo }).length > 0;
+          const weeklyRow = fromWeekly ? rows.find((x) => x.weekly) : null;
+          const hit = weeklyRow ? [weeklyRow] : rows.filter((x) => {
             if (x.weekly) return false;
             const code = flat(x.code).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             return new RegExp("(^|[^\\w-])" + code + "(?![\\w-])").test(title);
