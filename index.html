@@ -641,6 +641,7 @@
     @keyframes ac-blink { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(255,138,0,.6); } 50% { opacity: .45; box-shadow: 0 0 0 9px rgba(255,138,0,0); } }
     #after-check-app .ac-sub { margin: 0; font-size: 14px; font-weight: 700; color: var(--ac-blue); }
     #after-check-app #acTaskSummary:not(:empty) { padding: 9px 13px; border-radius: 10px; background: #e2f6f2; color: #0b5d52; font-weight: 600; }
+    #after-check-app #acTaskList + .ac-sub { margin-top: 18px; }
     #after-check-app #acTaskList { max-height: 380px; margin-bottom: 14px; }
     #after-check-app .ac-task-table { min-width: 760px; }
     #after-check-app .ac-task-table td:nth-child(1) { white-space: nowrap; } #after-check-app .ac-task-table th { white-space: normal; } #after-check-app .ac-task-table td:nth-child(2) { min-width: 110px; overflow-wrap: normal; word-break: normal; } #after-check-app .ac-task-table td:nth-child(3) { width: 40%; min-width: 220px; } #after-check-app .ac-task-table td:nth-child(7) { min-width: 140px; text-align: center; font-weight: 400; } #after-check-app .ac-task-table tr.ac-total td { color: #c00000; font-weight: 700; text-align: left; } #after-check-app .ac-task-table tr.ac-group td { background: var(--ac-paper); font-weight: 700; text-align: left; white-space: normal; width: auto; }
@@ -2185,6 +2186,9 @@
               <tbody id="acTaskBody"></tbody>
             </table>
           </div>
+          <h4 class="ac-sub">PHỤ LỤC 2 - ĐÁNH GIÁ KHẮC PHỤC ADD</h4>
+          <p class="ac-hint">Tự lấy từ ADD Clear (bước 4) và ADD raise mới (bước 3).</p>
+          <div id="acSum2" class="ac-hint" role="status"></div>
           <button type="button" id="acExport5" class="emr-action-btn primary">Xuất Form báo cáo tàu 5 ngày</button>
           <div class="status" id="acMsg5" role="status"></div>
         </section>
@@ -3983,6 +3987,36 @@
          Chỉ lấy SEQ 7.x có số ADD ở đầu tiêu đề (C1220, ADD C1242...) hoặc mã ...-CATx-CAB / IFE */
       let clears = [];
 
+      /* MH định mức, kế hoạch, thực hiện của một dòng AMOS (dò theo mốc, không theo vị trí cột) */
+      function mhOf(body, f) {
+        const date = "\\d{1,2}\\.\\w{3}\\.\\d{4} \\d\\d:\\d\\d";
+        const time = "(\\d+:\\d\\d)";
+        const find = (pattern) => (body.match(new RegExp(pattern)) || [])[1];
+        const booked = "[A-Za-z ]*[Bb]ooked";
+        const minutes = (t) => (t ? +t.split(":")[0] * 60 + +t.split(":")[1] : null);
+        return {
+          norm: minutes(find(f + time + f + date + f) || find(f + "Performed" + f + time + f + booked + f) || find(f + time + f + booked + f + "[\\s\\S]*$")),
+          plan: minutes(find(f + date + f + time + "(?=" + f + ")")),
+          done: minutes(find(f + booked + f + time + "(?=" + f + "|\\s|$)"))
+        };
+      }
+
+      /* Mô tả hỏng hóc: bỏ "ADD Cxxx", mã ...-CATx-CAB/IFE, "@MPS", "FINDING (NRC) TASKCARD ... / ITEM x" */
+      function defectOf(title) {
+        const code = title.match(/-\s*CAT\s*\d\s*-\s*(CAB|IFE)\b[.\s:-]*/i);
+        const after = code ? title.slice(code.index + code[0].length) : "";
+        const text = after || title.replace(/^(?:ADD\s+)?[BC]\d{2,5}\b[.\s:-]*/i, "");
+        return text
+          .replace(/^FINDING\s*\(NRC\)[\s:.-]*/i, "")
+          .replace(/^TASKCARD\s+.*?\/\s*ITEM\s+\w+[\s:.-]*/i, "")
+          .replace(/^@MPS\s*/i, "")
+          .replace(/^(?:CAB|IFE)\b[\s:.-]*/i, "")
+          .split("@MPS")[0]
+          .split(/WORKORDER REFERENCE/i)[0]
+          .trim()
+          .replace(/[\s.]+$/, "") || title;
+      }
+
       function parseClears(text) {
         const src = text.replace(/\r/g, "");
         const marks = [...src.matchAll(/^([,\t])(\d+(?:\.\d+)*)\1/gm)];
@@ -4006,14 +4040,14 @@
           const closed = [...body.matchAll(new RegExp(f + "(VAE\\w+)" + f + "\\d{1,2}\\.\\w{3}\\.\\d{4}" + f + "Performed(?=" + f + "|\\s|$)", "gi"))].pop();
           if (!closed) { bad.push(seq); return; }
           if (!closers.has(closed[1].toUpperCase())) return;
-          /* Mô tả: phần sau mã CAT; nếu không có thì bỏ số ADD và phần @MPS */
-          let desc = code ? title.slice(code.index + code[0].length) : "";
-          if (!desc) desc = title.slice(add ? add[0].length : 0).split("@MPS")[0];
+          const mps = title.match(/@MPS\s*(CAB|IFE)\b/i);
           list.push({
             add: add ? add[1].toUpperCase() : "",
             wo: wo[1],
-            desc: desc.split(/WORKORDER REFERENCE/i)[0].trim().replace(/[\s.]+$/, "") || title,
-            team: code ? code[1].toUpperCase() : ""
+            desc: defectOf(title),
+            team: code ? code[1].toUpperCase() : mps ? mps[1].toUpperCase() : "",
+            by: closed[1].toUpperCase(),
+            ...mhOf(body, f)
           });
         });
         return { list, bad, rows: marks.length };
@@ -4338,14 +4372,6 @@
             title = cut < 0 ? null : [null, rest.slice(0, cut)];
           }
           if ((byCloser && !closed) || !code || !title) { bad.push(seq); return; }
-          const date = "\\d{1,2}\\.\\w{3}\\.\\d{4} \\d\\d:\\d\\d";
-          const time = "(\\d+:\\d\\d)";
-          const find = (pattern) => (body.match(new RegExp(pattern)) || [])[1];
-          const booked = "[A-Za-z ]*[Bb]ooked";
-          const norm = find(f + time + f + date + f) || find(f + "Performed" + f + time + f + booked + f) || find(f + time + f + booked + f + "[\\s\\S]*$");
-          const plan = find(f + date + f + time + "(?=" + f + ")");
-          const done = find(f + booked + f + time + "(?=" + f + "|\\s|$)");
-          const minutes = (t) => (t ? +t.split(":")[0] * 60 + +t.split(":")[1] : null);
           const order = body.match(/(?:MET|JCA|WO|ME)\.(\d{5,})/);
           list.push({
             seq,
@@ -4354,9 +4380,7 @@
             code,
             title: title[1].replace(/^"|"$/g, "").replace(/\s+/g, " ").trim(),
             wo: order ? order[1] : "",
-            norm: minutes(norm),
-            plan: minutes(plan),
-            done: minutes(done)
+            ...mhOf(body, f)
           });
         });
         return { list, bad, rows: marks.length };
@@ -4425,6 +4449,23 @@
         return { linked, total: source.length };
       }
 
+      /* Phụ lục 2: ADD đã khắc phục (bước ADD Clear) và ADD raise mới (finding OPEN có nhập số ADD) */
+      function appendix2() {
+        const nameOf = (id) => {
+          if (staff[id]) return staff[id][0];
+          const x = records.find((r) => r.id === id);
+          return x ? (x.last + " " + x.first).trim() : id;
+        };
+        const cleared = clears.map((x) => ({ ...x, name: nameOf(x.by) }));
+        const raised = ($("acHasFinding").value === "yes" ? findings : [])
+          .filter((x) => isSectionIV(x) && pick(x).no)
+          .map((x) => {
+            const no = pick(x).no.toUpperCase();
+            return { no, desc: `ADD ${no} ${defectOf(x.title)}` };
+          });
+        return { cleared, raised };
+      }
+
       function appendix1() {
         const all = tasks.map((x) => ({ ...x, names: x.weekly ? weeklyPeople() : performers(x) }));
         const main = all.filter((x) => !x.other);
@@ -4453,6 +4494,9 @@
             (!main.some((x) => x.weekly) ? " Bảng đã paste không có dòng WEEKLY CHECK." : "") +
             (bad.length ? ` Không đọc được SEQ ${bad.slice(0, 8).join(", ")}.` : "");
         }
+        const two = appendix2();
+        $("acSum2").textContent = $("acClears").value.trim() || two.raised.length
+          ? `${two.cleared.length} ADD khắc phục trong định kỳ, ${two.raised.length} ADD raise mới sau check.` : "";
         $("acTaskList").classList.toggle("hidden", !all.length);
         const h = (v) => (v === null ? "" : hhmm(v));
         const line = (x) => `<tr><td>${x.seq}</td><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${h(x.norm)}</td><td>${h(x.plan)}</td><td>${h(x.done)}</td>` +
@@ -4540,6 +4584,89 @@
         });
       }
 
+      /* Phụ lục 2: bảng "ADD khắc phục trong định kỳ" và "ADD sau check" co giãn theo số ADD */
+      function fillAppendix2(sheet, cleared, raised) {
+        const total = sheet.rowCount;
+        const width = sheet.columnCount;
+        const rowOf = (label) => {
+          for (let r = 1; r <= total; r++) if (String(sheet.getCell(r, 1).value || "").startsWith(label)) return r;
+          throw new Error("File mẫu không đúng: Phụ lục 2 thiếu dòng " + label + ".");
+        };
+        const head1 = rowOf("1. ADD KHẮC PHỤC");
+        const head2 = rowOf("II. ADD SAU CHECK");
+        const proto1 = head1 + 1;
+        const sum = head1 + 2;
+        const proto2 = head2 + 2;
+        const textWidth = sheet.getColumn(3).width || 50;
+        const merges = (sheet.model.merges || []).slice();
+        const snap = [];
+        for (let r = 1; r <= total; r++) {
+          const cells = [];
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cells.push({ value: cell.isMerged && cell.master !== cell ? null : cell.value, style: { ...cell.style } });
+          }
+          snap.push({ cells, height: sheet.getRow(r).height, from: r });
+        }
+        merges.forEach((m) => sheet.unMergeCells(m));
+        const hours = (v) => (v === null ? "" : Math.round(v / 0.6) / 100);
+        const rows = (list, proto, values) => (list.length ? list : [null]).map((x, i) => {
+          const v = values(x, i);
+          const lines = Math.ceil(String(v[2]).length / textWidth) || 1;
+          return {
+            like: proto,
+            height: Math.max(snap[proto - 1].height || 35, lines * 14 + 8),
+            cells: snap[proto - 1].cells.map((p, c) => ({
+              value: c < v.length ? v[c] : null,
+              style: {
+                ...p.style,
+                ...(c === 4 || c === 6 || c === 7 ? (proto === proto1 ? { numFmt: "0.00" } : {}) : {}),
+                alignment: { horizontal: c === 2 ? "left" : "center", vertical: "middle", wrapText: true }
+              }
+            }))
+          };
+        });
+        const first = rows(cleared, proto1, (x, i) => x
+          ? [i + 1, x.wo, x.desc, "Đủ VT", hours(x.norm), "", hours(x.plan), hours(x.done), x.name, "CLOSED", "NIL", "NIL"]
+          : [1, "NIL", "NIL", "", "", "", "", "", "", "", "NIL", "NIL"]);
+        const second = rows(raised, proto2, (x, i) => x
+          ? [i + 1, x.no, x.desc, "NIL STOCK", "", "NIL", "", null, "Đặt hàng", "Sẽ khắc phục khi có hàng", null, "NIL"]
+          : [1, "NIL", "NIL", "", "", "", "", null, "", "", null, "NIL"]);
+        const totalRow = { ...snap[sum - 1], cells: snap[sum - 1].cells.slice() };
+        [["E", 5, "norm"], ["G", 7, "plan"], ["H", 8, "done"]].forEach(([letter, col, key]) => {
+          const result = Math.round(cleared.reduce((n, x) => n + (x[key] === null ? 0 : hours(x[key])), 0) * 100) / 100;
+          totalRow.cells[col - 1] = { ...totalRow.cells[col - 1], value: { formula: `SUM(${letter}${proto1}:${letter}${proto1 + first.length - 1})`, result } };
+        });
+        const layout = [...snap.slice(0, head1), ...first, totalRow, ...snap.slice(sum, proto2 - 1), ...second, ...snap.slice(proto2)];
+        /* Công thức tổng của bảng ADD cần đánh giá phải trỏ theo dòng mới */
+        const shift = first.length - 1;
+        layout.forEach((row, i) => {
+          if (!row.from || row === totalRow) return;
+          row.cells = row.cells.map((cell) => {
+            const formula = cell.value && cell.value.formula;
+            if (!formula) return cell;
+            return { ...cell, value: { formula: formula.replace(/([A-L])(\d+)/g, (m, col, n) => col + (+n > sum ? +n + shift : +n)), result: cell.value.result } };
+          });
+        });
+        for (let r = 1; r <= Math.max(total, layout.length); r++) {
+          const src = layout[r - 1];
+          sheet.getRow(r).height = src ? src.height : undefined;
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cell.value = src ? src.cells[c - 1].value : null;
+            cell.style = src ? { ...src.cells[c - 1].style } : {};
+          }
+        }
+        const moved = new Map();
+        layout.forEach((row, i) => { if (row.from) moved.set(row.from, i + 1); });
+        const merge = (m, to) => sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, to));
+        merges.forEach((m) => {
+          const row = +m.match(/\d+/)[0];
+          if (row === proto1 || row === proto2) layout.forEach((x, i) => { if (x.like === row) merge(m, () => i + 1); });
+          else merge(m, (n) => moved.get(+n));
+        });
+      }
+
       /* Số WP lấy từ cột W/P của bảng giờ công */
       function workPack() {
         const count = new Map();
@@ -4562,6 +4689,7 @@
         const to = readDate("acTo");
         if (!reg || !check) return status5("Hãy nhập A/C Reg và CHECK TYPE.", true);
         if (!from || !to || to.date < from.date) return status5("Hãy chọn đúng thời gian thực hiện CHECK.", true);
+        if (appendix2().raised.some((x) => !isAddNo(x.no))) return status5("Số ADD chỉ nhận dạng B, C, B123, C123.", true);
         if (!tasks.length) return status5("Hãy paste bảng Closed ở bước 4.", true);
         const button = $("acExport5");
         button.disabled = true;
@@ -4575,7 +4703,10 @@
           const { main, other } = appendix1();
           fillAppendix1(sheet, main, other);
           const period = from.text === to.text ? from.text : `${from.text} - ${to.text}`;
-          sheet.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`;
+          const sheet2 = getSheet(book, "Phu luc 2");
+          const two = appendix2();
+          fillAppendix2(sheet2, two.cleared, two.raised);
+          [sheet, sheet2].forEach((x) => { x.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`; });
           book.views = [{ ...(book.views && book.views[0]), activeTab: 0, firstSheet: 0 }];
           const name = reportName(reg, check, from, to).replace("AFTER CHECK REPORT", "AFTER CHECK REPORT 5 NGÀY");
           await download(book, name);
