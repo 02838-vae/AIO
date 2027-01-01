@@ -2230,6 +2230,9 @@
           <h4 class="ac-sub">PHỤ LỤC 3 - ĐÁNH GIÁ THỰC HIỆN SO, EO, ER</h4>
           <p class="ac-hint">Tự lấy từ bảng Closed (bước 4): SO ở SEQ 7, EO/EOD ở SEQ 4.</p>
           <div id="acSum3" class="ac-hint" role="status"></div>
+          <h4 class="ac-sub">PHỤ LỤC 4 - CÔNG VIỆC PHÁT SINH (NRC)</h4>
+          <p class="ac-hint">Tự lấy các finding SEQ 9 từ bảng Findings (bước 3).</p>
+          <div id="acSum4" class="ac-hint" role="status"></div>
           <button type="button" id="acExport5" class="emr-action-btn primary">Xuất Form báo cáo tàu 5 ngày</button>
           <div class="status" id="acMsg5" role="status"></div>
         </section>
@@ -3956,7 +3959,7 @@
           /* Tiêu đề dạng "C1234 @MPS ..." cũng là ADD, dù không có chữ "ADD" đứng trước */
           const bare = add ? null : title.match(/^([BC]\d{2,5})\b/i);
           list.push({
-            seq, wo, body, title,
+            seq, wo, body, title, d,
             add: add ? add[1].toUpperCase() : bare ? bare[1].toUpperCase() : "",
             /* ADD: bỏ phần "ADD Cxxx ... CATx-XXX" để còn lại mô tả hỏng hóc */
             desc: add ? add[2].replace(/^.*\bCAT\d?-\w+\s+/, "") || title : title,
@@ -4555,6 +4558,13 @@
           ? `${three.so.length} WO SO, ${three.eo.length} WO EO/EOD.` +
             (lone ? ` ${lone} WO chưa có người thực hiện trong bảng giờ công.` : "") +
             (three.bad.length ? ` Không đọc được SEQ ${three.bad.slice(0, 8).join(", ")}.` : "") : "";
+        const four = appendix4();
+        const noFrom = four.filter((x) => !x.from).length;
+        const noName = four.filter((x) => !x.names.length).length;
+        $("acSum4").textContent = four.length
+          ? `${four.length} finding SEQ 9.` + (noFrom ? ` ${noFrom} finding không ghi WO/task gốc.` : "") +
+            (noName ? ` ${noName} finding chưa có người thực hiện trong bảng giờ công.` : "")
+          : $("acHasFinding").value === "yes" ? "Bảng Findings ở bước 3 chưa có finding SEQ 9." : "Chọn \"Có finding\" và paste Findings ở bước 3 để lập Phụ lục 4.";
         $("acTaskList").classList.toggle("hidden", !all.length);
         const h = (v) => (v === null ? "" : hhmm(v));
         const line = (x) => `<tr><td>${x.seq}</td><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${h(x.norm)}</td><td>${h(x.plan)}</td><td>${h(x.done)}</td>` +
@@ -4840,7 +4850,10 @@
         const one = block(so, { ...snap[first1 - 1], sum: sum1 }, first1, "");
         const shift = first1 - 1 + one.length - sum1;
         const two = block(eo, { ...snap[first2 - 1], sum: sum2 }, first2 + shift, "NIL");
-        const layout = [...snap.slice(0, first1 - 1), ...one, ...snap.slice(sum1, first2 - 1), ...two, ...snap.slice(sum2)];
+        /* Mẫu còn sót các dòng tô xanh kèm số bên dưới chú thích "Số lương NRC": cắt bỏ */
+        const note = snap.findIndex((row) => row.cells.some((c) => /^Số l\S+ NRC\s*:/i.test(String(c.value || "").trim())));
+        const keep = note < 0 ? total : note + 1;
+        const layout = [...snap.slice(0, first1 - 1), ...one, ...snap.slice(sum1, first2 - 1), ...two, ...snap.slice(sum2, keep)];
         for (let r = 1; r <= Math.max(total, layout.length); r++) {
           const src = layout[r - 1];
           sheet.getRow(r).height = src ? src.height : undefined;
@@ -4857,6 +4870,7 @@
         merges.forEach((m) => {
           if (m.match(/\d+/g).every((n) => moved.has(+n))) sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n)));
         });
+        if (sheet.rowCount > layout.length) sheet.spliceRows(layout.length + 1, sheet.rowCount - layout.length);
         /* Dòng tổng của phần I trong mẫu chưa gộp ô như các phần còn lại */
         const firstTotal = first1 + one.length - 1;
         if (!sheet.getCell(firstTotal, 1).isMerged) {
@@ -4864,7 +4878,107 @@
           sheet.getCell(firstTotal, 1).alignment = { horizontal: "center", vertical: "middle" };
         }
         const area = sheet.pageSetup && sheet.pageSetup.printArea;
-        if (area) sheet.pageSetup.printArea = area.replace(/(\d+)$/, (n) => +n + layout.length - total);
+        if (area) sheet.pageSetup.printArea = area.replace(/(\d+)$/, (n) => Math.min(+n + layout.length - total, layout.length));
+      }
+
+      /* Phụ lục 4: mỗi finding SEQ 9. ở bước 3 là một dòng công việc phát sinh (NRC) */
+      function originOf(x) {
+        const code = x.title.match(/TASKCARD\s+(.+?)\s*\/\s*ITEM\b/i) || x.title.match(/TASKCARD\s+(\S+(?:\s*\(\w{1,3}\))?)/i);
+        if (code) return code[1].trim();
+        const order = x.title.match(/\bW\/?O\s*[#:.]?\s*(\d{5,})/i);
+        if (order) return order[1];
+        /* Tiêu đề không ghi nguồn: lấy cột nguồn đứng sau "WO.<số>, <số WP>," nếu bảng paste có */
+        const f = x.d === "," ? "," : "\\t";
+        const column = x.body.match(new RegExp(f + "WO\\." + x.wo + f + "[^,\\t\\n]*-CHK-[^,\\t\\n]*" + f + "([^,\\t\\n]+)"));
+        return column ? column[1].trim() : "";
+      }
+
+      function appendix4() {
+        const src = $("acClears").value.replace(/\r/g, "");
+        const marks = [...src.matchAll(/^([,\t])(\d+(?:\.\d+)*)\1/gm)];
+        const booked = new Map();
+        marks.forEach((m, i) => {
+          const [, d, seq] = m;
+          if (!seq.startsWith("9.")) return;
+          const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length).trimEnd();
+          const wo = body.match(/^(\d{5,})[,\t]/);
+          if (wo) booked.set(wo[1], mhOf(body, d === "," ? "," : "\\t"));
+        });
+        const source = $("acHasFinding").value === "yes" ? findings : [];
+        return source.filter((x) => x.seq.startsWith("9.")).map((x) => {
+          const closed = booked.get(x.wo) || {};
+          const own = mhOf(x.body, x.d === "," ? "," : "\\t");
+          return {
+            wo: x.wo,
+            title: x.title,
+            from: originOf(x),
+            plan: closed.plan ?? own.plan,
+            done: closed.done ?? own.done,
+            names: performers({ code: x.wo, title: "\u0000", wo: x.wo })
+          };
+        });
+      }
+
+      function fillAppendix4(sheet, list) {
+        const total = sheet.rowCount;
+        const width = sheet.columnCount;
+        let guide = 0;
+        for (let r = 5; r <= total && !guide; r++) if (String(sheet.getCell(r, 1).value || "").startsWith("Hướng dẫn")) guide = r;
+        if (!guide) throw new Error("File mẫu không đúng: Phụ lục 4 thiếu dòng Hướng dẫn điền mẫu.");
+        const merges = (sheet.model.merges || []).slice();
+        const snap = [];
+        for (let r = 1; r <= total; r++) {
+          const cells = [];
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cells.push({ value: cell.isMerged && cell.master !== cell ? null : cell.value, style: { ...cell.style } });
+          }
+          snap.push({ cells, height: sheet.getRow(r).height, from: r });
+        }
+        merges.forEach((m) => sheet.unMergeCells(m));
+        const FIRST = 5;
+        const proto = snap[FIRST - 1];
+        const hours = (v) => (v === null ? "" : Math.round(v / 0.6) / 100);
+        const textWidth = (sheet.getColumn(3).width || 97) * 0.85;
+        const nameWidth = (sheet.getColumn(8).width || 48) * 0.9;
+        const rows = (list.length ? list : [null]).map((x, i) => {
+          const v = x
+            ? [i + 1, +x.wo, x.title, "", x.from, hours(x.plan), hours(x.done), x.names.join(", "), "NIL", "NIL"]
+            : [1, "NIL", "NIL", "", "", "", "", "", "NIL", "NIL"];
+          const lines = Math.max(Math.ceil(String(v[2]).length / textWidth), Math.ceil(String(v[7]).length / nameWidth), 1);
+          return {
+            height: Math.max(36, lines * 16 + 10),
+            cells: proto.cells.map((p, c) => ({
+              value: c < v.length ? v[c] : null,
+              style: {
+                ...p.style,
+                ...(c === 5 || c === 6 ? { numFmt: "0.00" } : {}),
+                alignment: { horizontal: c === 2 || c === 7 ? "left" : "center", vertical: "middle", wrapText: true }
+              }
+            }))
+          };
+        });
+        const layout = [...snap.slice(0, FIRST - 1), ...rows, ...snap.slice(guide - 1)];
+        for (let r = 1; r <= Math.max(total, layout.length); r++) {
+          const src = layout[r - 1];
+          sheet.getRow(r).height = src ? src.height : undefined;
+          sheet.getRow(r).style = {};
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cell.value = src ? src.cells[c - 1].value : null;
+            cell.style = src ? { ...src.cells[c - 1].style } : {};
+          }
+        }
+        const moved = new Map();
+        layout.forEach((row, i) => { if (row.from) moved.set(row.from, i + 1); });
+        merges.forEach((m) => {
+          if (m.match(/\d+/g).every((n) => moved.has(+n))) sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n)));
+        });
+        if (sheet.rowCount > layout.length) sheet.spliceRows(layout.length + 1, sheet.rowCount - layout.length);
+        /* Nút lọc của mẫu chỉ bao đúng các dòng dữ liệu */
+        sheet.autoFilter = `A4:J${FIRST - 1 + rows.length}`;
+        /* Cột B hẹp: không xuống dòng để tiêu đề "PHỤ LỤC 4 -NRC" hiện đủ */
+        sheet.getCell("B1").alignment = { vertical: "middle", wrapText: false };
       }
 
       /* Số WP lấy từ cột W/P của bảng giờ công */
@@ -4910,7 +5024,10 @@
           if (!sheet3) throw new Error("File mẫu không đúng: thiếu sheet Phụ lục 3.");
           const three = appendix3();
           fillAppendix3(sheet3, three.so, three.eo);
-          [sheet, sheet2, sheet3].forEach((x) => { x.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`; });
+          const sheet4 = book.worksheets.find((w) => w.name.startsWith("Phu luc 4"));
+          if (!sheet4) throw new Error("File mẫu không đúng: thiếu sheet Phụ lục 4.");
+          fillAppendix4(sheet4, appendix4());
+          [sheet, sheet2, sheet3, sheet4].forEach((x) => { x.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`; });
           book.views = [{ ...(book.views && book.views[0]), activeTab: 0, firstSheet: 0 }];
           const name = reportName(reg, check, from, to).replace("AFTER CHECK REPORT", "AFTER CHECK REPORT 5 NGÀY");
           await download(book, name);
