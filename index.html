@@ -462,7 +462,7 @@
     }
 
     /* =====================================================================
-       KHUNG KÍNH MỜ CHỨA 4 NÚT TRÊN TRANG CHỦ
+       KHUNG NỔI KHỐI MỀM (NEUMORPHISM) CHỨA 4 NÚT TRÊN TRANG CHỦ
        ===================================================================== */
     .stage-panel.tv-portal,
     .stage-panel.tv-portal.active-stage {
@@ -486,14 +486,13 @@
       gap: calc(var(--scene-w) * 0.008);
       padding: calc(var(--scene-w) * 0.008);
       border-radius: calc(var(--scene-w) * 0.018);
-      /* Nền gỗ óc chó có nan dọc, cùng chất liệu với vách sau tivi */
-      background:
-        linear-gradient(180deg, rgba(255, 214, 160, 0.16), rgba(0, 0, 0, 0.22)),
-        repeating-linear-gradient(90deg, #6a432b 0 7px, #5a3723 7px 10px, #3a2216 10px 13px);
+      /* Tấm nền trắng sứ nổi khối, viền trên trái bắt sáng, bóng đổ mềm phía dưới */
+      background: linear-gradient(150deg, #f7f8fb 0%, #eceef4 45%, #e2e4ec 100%);
       box-shadow:
-        0 16px 34px rgba(48, 26, 12, 0.45),
-        inset 0 1px 0 rgba(255, 224, 180, 0.35),
-        inset 0 0 0 1px rgba(255, 204, 138, 0.28);
+        0 20px 38px rgba(52, 40, 34, 0.38),
+        0 5px 12px rgba(52, 40, 34, 0.18),
+        inset 3px 3px 7px #ffffff,
+        inset -3px -3px 8px rgba(136, 140, 166, 0.34);
       pointer-events: auto;
       animation: dockIn 0.6s ease both;
     }
@@ -509,8 +508,8 @@
       padding: 3px;
       pointer-events: none;
       background: conic-gradient(from var(--electric-angle),
-        transparent 0deg 20deg, rgba(255, 166, 66, 0.9) 70deg, #fff6df 96deg, transparent 104deg 200deg,
-        rgba(255, 166, 66, 0.9) 250deg, #fff6df 276deg, transparent 284deg);
+        transparent 0deg 20deg, rgba(232, 78, 40, 0.9) 70deg, #ffb497 96deg, transparent 104deg 200deg,
+        rgba(232, 78, 40, 0.9) 250deg, #ffb497 276deg, transparent 284deg);
       -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
       -webkit-mask-composite: xor;
       mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -543,60 +542,67 @@
       align-items: center;
       justify-content: space-between;
       gap: calc(var(--scene-w) * 0.003);
-      border: 1px solid rgba(255, 248, 233, 0.9);
-      border-radius: calc(var(--scene-w) * 0.011);
+      border: 0;
+      border-radius: calc(var(--scene-w) * 0.013);
       cursor: pointer;
-      color: #3d2617;
+      color: #1f2026;
       font: 600 clamp(10px, calc(var(--scene-w) * 0.0093), 16px)/1.2 "Inter", "Segoe UI", Roboto, Arial, sans-serif;
       text-align: center;
-      background: linear-gradient(180deg, #fffaf1 0%, #f5ebdb 48%, #e3d1b6 100%);
-      box-shadow: 0 6px 14px rgba(20, 9, 2, 0.4), inset 0 -3px 6px rgba(140, 96, 52, 0.18);
-      transition: transform 0.24s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.24s ease, color 0.18s ease;
+      background: linear-gradient(150deg, #ffffff 0%, #eff0f6 55%, #e6e8f0 100%);
+      box-shadow:
+        6px 7px 14px rgba(118, 122, 150, 0.42),
+        -5px -5px 11px #ffffff,
+        inset 1px 1px 2px #ffffff,
+        inset -1px -1px 2px rgba(136, 140, 166, 0.22);
+      transition: transform 0.22s cubic-bezier(0.34, 1.5, 0.64, 1), box-shadow 0.16s ease, background-color 0.16s ease, color 0.16s ease;
     }
-    /* Lớp kính tối phủ lên khi rê chuột */
-    .tv-btn::before {
-      content: "";
-      position: absolute;
-      inset: -1px;
-      border-radius: inherit;
-      border: 1px solid rgba(255, 210, 145, 0.75);
-      background: linear-gradient(180deg, rgba(104, 76, 54, 0.97), rgba(36, 22, 14, 0.98));
-      opacity: 0;
-      transition: opacity 0.18s ease;
-    }
-    .tv-btn > * { position: relative; }
     .tv-btn .btn-icon {
       width: clamp(20px, calc(var(--scene-w) * 0.022), 40px);
       height: clamp(20px, calc(var(--scene-w) * 0.022), 40px);
       flex: 0 0 auto;
     }
     .tv-btn .btn-label { flex: 1; display: flex; align-items: center; justify-content: center; }
-    /* Gạch nhỏ dưới tên nút */
+    /* Vạch nhỏ dưới tên nút, như vạch chia trên mặt đồng hồ */
     .tv-btn::after {
       content: "";
-      position: relative;
-      width: 24px;
+      width: 16px;
       height: 3px;
       border-radius: 3px;
-      background: currentColor;
-      opacity: 0.4;
-      transition: width 0.24s ease, opacity 0.24s ease;
+      background: #b9bcc9;
+      transition: width 0.22s ease, background-color 0.18s ease, box-shadow 0.18s ease;
     }
     .tv-btn:hover,
-    .tv-btn:focus-visible,
-    .tv-btn.is-loading {
-      color: #ffe9c7;
+    .tv-btn:focus-visible {
       z-index: 2;
-      transform: translateY(-6px) scale(1.15);
-      box-shadow: 0 20px 36px rgba(0, 0, 0, 0.5);
+      transform: translateY(-5px) scale(1.12);
+      box-shadow:
+        0 16px 26px rgba(86, 90, 120, 0.42),
+        -5px -5px 11px #ffffff,
+        inset 1px 1px 2px #ffffff;
     }
-    .tv-btn:hover::before,
-    .tv-btn:focus-visible::before,
-    .tv-btn.is-loading::before { opacity: 1; }
+    .tv-btn:hover .btn-icon,
+    .tv-btn:focus-visible .btn-icon { color: #e0481f; }
     .tv-btn:hover::after,
-    .tv-btn:focus-visible::after { width: 44px; opacity: 0.9; }
-    .tv-btn:active { transform: translateY(-4px) scale(1.07); }
-    .tv-btn:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+    .tv-btn:focus-visible::after { width: 40px; background: #e8532b; box-shadow: 0 0 8px rgba(255, 106, 55, 0.75); }
+    /* Bấm vào: nút lõm xuống mặt khung */
+    .tv-btn:active,
+    .tv-btn.is-pressed,
+    .tv-btn.is-loading {
+      color: #c93d17;
+      transform: translateY(1px) scale(0.97);
+      background: #e4e6ee;
+      box-shadow:
+        inset 6px 7px 13px rgba(112, 116, 146, 0.5),
+        inset -5px -5px 11px #ffffff;
+      transition-duration: 0.09s;
+    }
+    .tv-btn:active .btn-icon,
+    .tv-btn.is-pressed .btn-icon,
+    .tv-btn.is-loading .btn-icon { color: #e0481f; }
+    .tv-btn:active::after,
+    .tv-btn.is-pressed::after,
+    .tv-btn.is-loading::after { width: 40px; background: #e8532b; box-shadow: 0 0 8px rgba(255, 106, 55, 0.75); }
+    .tv-btn:focus-visible { outline: 2px solid #e8532b; outline-offset: 2px; }
 
     .btn-spinner {
       display: none;
@@ -607,8 +613,8 @@
       top: 8px;
       right: 8px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      border-top-color: #fff;
+      border: 2px solid rgba(232, 83, 43, 0.22);
+      border-top-color: #e8532b;
       animation: btnSpin 0.7s linear infinite;
     }
     .tv-btn.is-loading .btn-spinner { display: inline-block; }
@@ -618,7 +624,7 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .tv-btn, .tv-btn::before, .tv-btn::after { transition: none; }
+      .tv-btn, .tv-btn::after { transition: none; }
       .nav-dock { animation: none; }
       .wall-sign { animation: none; }
       .wall-sign path { animation: none; stroke-dasharray: none; }
@@ -2978,6 +2984,25 @@
           if (drawn < 0.999) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
+      })();
+
+      /* Cho nút kịp lõm xuống rồi mới thực hiện: giữ cú bấm lại 220ms */
+      (function pressThenGo() {
+        const dock = document.querySelector(".nav-dock");
+        if (!dock) return;
+        dock.addEventListener("click", (e) => {
+          const btn = e.target.closest(".tv-btn");
+          if (!btn || btn.dataset.go) return;
+          e.stopPropagation();
+          if (btn.classList.contains("is-pressed")) return;
+          btn.classList.add("is-pressed");
+          setTimeout(() => {
+            btn.dataset.go = "1";
+            btn.click();
+            delete btn.dataset.go;
+            setTimeout(() => btn.classList.remove("is-pressed"), 450);
+          }, 220);
+        }, true);
       })();
 
       /* Bấm vào đèn cây để bật / tắt */
