@@ -755,7 +755,6 @@
       outline: none; border-color: var(--ac-blue); background-color: #fff; box-shadow: 0 0 0 4px rgba(39,89,232,.16);
     }
     #after-check-app button:focus-visible { outline: 3px solid var(--ac-ink); outline-offset: 2px; }
-    #after-check-app #acHasFinding { max-width: 260px; }
     #after-check-app .ac-range { display: flex; align-items: center; gap: 10px; }
     #after-check-app .ac-range input { flex: 1; min-width: 0; }
     #after-check-app .ac-range span { color: var(--ac-muted); font-size: 13px; }
@@ -2233,16 +2232,9 @@
 
         <section class="ac-step" id="acStep3" aria-labelledby="acH3">
           <h3 class="ac-title" id="acH3"><span class="ac-num">3</span>Findings</h3>
-        <div class="field-group ac-field">
-          <label class="emr-label" for="acHasFinding">Có finding? :</label>
-          <select id="acHasFinding">
-            <option value="">-- Chọn --</option>
-            <option value="yes">Có</option>
-            <option value="no">Không</option>
-          </select>
-        </div>
+        <input type="hidden" id="acHasFinding" value="no" />
 
-        <div id="acFindWrap" class="hidden">
+        <div id="acFindWrap">
         <label class="ac-hint ac-paste-label" for="acFindings">Paste bảng Findings (APN 58/Production/Findings với Special Code chọn CAB)</label>
         <textarea id="acFindings" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acFindSummary" class="ac-hint" role="status"></div>
@@ -2261,7 +2253,7 @@
         </section>
 
         <section class="ac-step" id="acStep4" aria-labelledby="acH4">
-          <h3 class="ac-title" id="acH4"><span class="ac-num">4</span>ADD Clear</h3>
+          <h3 class="ac-title" id="acH4"><span class="ac-num">4</span>TASK/WO/EO/FINDINGS</h3>
         <label class="ac-hint ac-paste-label" for="acClears">Paste TASK/WO/FINDINGS (APN 58/Production/Closed, copy toàn bộ, không lọc CAB) :</label>
         <textarea id="acClears" rows="10" wrap="off" spellcheck="false" autocomplete="off"></textarea>
         <div id="acClearSummary" class="ac-hint" role="status"></div>
@@ -3765,7 +3757,7 @@
     /* Về trang chủ thì khóa lại */
     document.getElementById("backToLampBtn").addEventListener("click", closeChemEdit);
 
-    /* ---------------- AFTER CHECK REPORT: pass kiểm tra ở máy chủ, giống Cập nhật hóa chất ---------------- */
+    /* ---------------- AFTER CHECK REPORT: vào thẳng, tải danh sách VAE và file mẫu từ máy chủ ---------------- */
     (function initAfterCheck() {
       const btn = document.getElementById("enterAfterBtn");
       const app = document.getElementById("after-check-app");
@@ -3776,10 +3768,8 @@
         if (asking) return;
         asking = true;
         try {
-          const pass = await askBox("Nhập pass", { input: true, yes: "Vào", no: "Hủy" });
-          if (pass === null) return;
           btn.classList.add("is-loading");
-          const data = await chemRequest({ action: "loginAfter", pass });
+          const data = await chemRequest({ action: "loginAfter" });
           /* Trong lúc chờ, phiên có thể đã hết hạn hoặc người dùng đã tắt đèn */
           if (btn.closest(".stage-hidden") || overlay.classList.contains("fade-out")) return;
           document.getElementById("acVaeList").value = data.vae || "";
@@ -4097,8 +4087,9 @@
         out.textContent = `Đã nhận ${list.length} findings.`;
       }
 
-      $("acHasFinding").addEventListener("change", (e) => {
-        $("acFindWrap").classList.toggle("hidden", e.target.value !== "yes");
+      /* Không còn ô chọn Có/Không: có dán bảng Findings thì tính là có finding */
+      $("acFindings").addEventListener("input", () => {
+        $("acHasFinding").value = $("acFindings").value.trim() ? "yes" : "no";
         status("");
       });
       $("acFindings").addEventListener("paste", (e) => { e.target.select(); });
@@ -4413,9 +4404,8 @@
         if (!from || !to) throw new Error("Nhập thời gian thực hiện CHECK không đúng (dd/mm/yyyy).");
         if (to.date < from.date) throw new Error("Ngày kết thúc check không được trước ngày bắt đầu.");
         const hasFinding = $("acHasFinding").value;
-        if (!hasFinding) throw new Error("Hãy chọn Có hoặc Không ở dòng Có finding?");
         if (hasFinding === "yes") {
-          if (!findings.length) throw new Error("Hãy paste bảng Findings.");
+          if (!findings.length) throw new Error("Bảng Findings không đúng dữ liệu: hãy dán lại, hoặc để trống nếu không có finding.");
           checkAddNumbers();
         }
         const book = await openTemplate();
@@ -4430,8 +4420,8 @@
           return [i + 1, outsource ? "Vệ sinh thuê ngoài" : p.name, p.id, outsource ? "Thuê ngoài" : p.team, p.minutes / 1440];
         });
         fillSheet(staff, staffRows, 5, 5, "[h]:mm");
-        if ($("acClears").value.trim() && !parseClears($("acClears").value).rows) throw new Error("Bảng ADD Clear không đúng dữ liệu, hãy dán lại.");
-        if (parseClears($("acClears").value).bad.length) throw new Error("Bảng ADD Clear còn dòng không đọc được, hãy dán lại.");
+        if ($("acClears").value.trim() && !parseClears($("acClears").value).rows) throw new Error("Bảng TASK/WO/EO/FINDINGS không đúng dữ liệu, hãy dán lại.");
+        if (parseClears($("acClears").value).bad.length) throw new Error("Bảng TASK/WO/EO/FINDINGS còn dòng không đọc được, hãy dán lại.");
         fillFindings(report, hasFinding === "yes" ? findings : [], clears);
         centerTitles(report);
         await download(book, reportName(reg, check, from, to));
@@ -4440,14 +4430,14 @@
       /* Xóa toàn bộ dữ liệu của tàu đang làm để bắt đầu lại; danh sách VAE giữ nguyên */
       $("acReset").addEventListener("click", async () => {
         if (!(await askBox("Xóa toàn bộ thông tin tàu hiện tại để làm lại từ đầu?", { yes: "Xóa", no: "Hủy" }))) return;
-        ["acReg", "acCheck", "acFrom", "acTo", "acPaste", "acHasFinding", "acFindings", "acClears"].forEach((id) => { $(id).value = ""; });
+        ["acReg", "acCheck", "acFrom", "acTo", "acPaste", "acFindings", "acClears"].forEach((id) => { $(id).value = ""; });
+        $("acHasFinding").value = "no";
         picks.clear();
         summarize();
         summarizeFindings();
         summarizeClears();
         renderTasks();
         updateLong();
-        $("acFindWrap").classList.add("hidden");
         window.scrollTo(0, 0);
         $("acReg").focus();
       });
@@ -6011,7 +6001,8 @@
       var done = [
         reg && type && from && to,
         /^Đã nhận/.test($("acSummary").textContent),
-        finding === "no" || (finding === "yes" && /^Đã nhận/.test($("acFindSummary").textContent)),
+        /* bỏ trống Findings: tích khi đã dán tới bảng ở bước 4 */
+        finding === "no" ? /^Đã nhận/.test($("acClearSummary").textContent) : /^Đã nhận/.test($("acFindSummary").textContent),
         /^Đã nhận/.test($("acClearSummary").textContent)
       ];
       ["acSummary", "acFindSummary", "acClearSummary"].forEach(function (id) {
@@ -6019,6 +6010,10 @@
         $(id).classList.toggle("bad", !!text && (!/^Đã nhận (?!0 )/.test(text) || /Không đọc được/.test(text)));
       });
       done.forEach(function (ok, i) { $("acStep" + (i + 1)).classList.toggle("done", !!ok); });
+      /* đủ bước 1 - 4 thì bước 5 và 6 (xuất file) cũng được tích */
+      var ready = done.every(Boolean);
+      $("acStep5").classList.toggle("done", ready);
+      $("acLong").classList.toggle("done", ready);
     }
     ["input", "change", "click", "keyup"].forEach(function (type) {
       document.addEventListener(type, function () { setTimeout(refresh, 0); }, true);
