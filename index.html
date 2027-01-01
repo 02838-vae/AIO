@@ -2227,6 +2227,9 @@
           <h4 class="ac-sub">PHỤ LỤC 2 - ĐÁNH GIÁ KHẮC PHỤC ADD</h4>
           <p class="ac-hint">Tự lấy từ ADD Clear (bước 4) và ADD raise mới (bước 3).</p>
           <div id="acSum2" class="ac-hint" role="status"></div>
+          <h4 class="ac-sub">PHỤ LỤC 3 - ĐÁNH GIÁ THỰC HIỆN SO, EO, ER</h4>
+          <p class="ac-hint">Tự lấy từ bảng Closed (bước 4): SO ở SEQ 7, EO/EOD ở SEQ 4.</p>
+          <div id="acSum3" class="ac-hint" role="status"></div>
           <button type="button" id="acExport5" class="emr-action-btn primary">Xuất Form báo cáo tàu 5 ngày</button>
           <div class="status" id="acMsg5" role="status"></div>
         </section>
@@ -4546,6 +4549,12 @@
         $("acSum2").textContent = $("acClears").value.trim() || two.raised.length || two.blank
           ? `${two.cleared.length} ADD khắc phục trong định kỳ, ${two.raised.length} ADD raise mới sau check.` +
             (two.blank ? ` Còn ${two.blank} finding OPEN chưa nhập số ADD ở bước 3 nên chưa được tính.` : "") : "";
+        const three = appendix3();
+        const lone = [...three.so, ...three.eo].filter((x) => !x.names.length).length;
+        $("acSum3").textContent = text.trim() && rows
+          ? `${three.so.length} WO SO, ${three.eo.length} WO EO/EOD.` +
+            (lone ? ` ${lone} WO chưa có người thực hiện trong bảng giờ công.` : "") +
+            (three.bad.length ? ` Không đọc được SEQ ${three.bad.slice(0, 8).join(", ")}.` : "") : "";
         $("acTaskList").classList.toggle("hidden", !all.length);
         const h = (v) => (v === null ? "" : hhmm(v));
         const line = (x) => `<tr><td>${x.seq}</td><td>${esc(x.code)}</td><td>${esc(x.title)}</td><td>${h(x.norm)}</td><td>${h(x.plan)}</td><td>${h(x.done)}</td>` +
@@ -4716,6 +4725,148 @@
         });
       }
 
+      /* Phụ lục 3: workorder SO (SEQ 7.) và EO/EOD (SEQ 4.) do VAE trong danh sách đóng */
+      function parseOrders(text) {
+        const src = text.replace(/\r/g, "");
+        const marks = [...src.matchAll(/^([,\t])(\d+(?:\.\d+)*)\1/gm)];
+        const closers = new Set($("acVaeList").value.toUpperCase().match(/VAE\w+/g) || []);
+        const so = [];
+        const eo = [];
+        const bad = [];
+        marks.forEach((m, i) => {
+          const [, d, seq] = m;
+          const kind = seq.startsWith("7.") ? "so" : seq.startsWith("4.") ? "eo" : "";
+          if (!kind) return;
+          const body = src.slice(m.index + m[0].length, i + 1 < marks.length ? marks[i + 1].index : src.length).trimEnd();
+          const wo = body.match(/^(\d{5,})[,\t]/);
+          if (!wo) return;
+          const f = d === "," ? "," : "\\t";
+          const rest = body.slice(wo[0].length);
+          /* Tiêu đề dừng trước cột "WO / tiêu đề" hoặc trước cột loại (Document, Workorder), tùy cách bày cột */
+          const ends = [rest.indexOf(d + wo[1] + " / "), rest.search(new RegExp(f + "[^,\\t\\n]{0,8}" + f + "(?:Document|Workorder)" + f))].filter((n) => n >= 0);
+          const title = rest.slice(0, ends.length ? Math.min(...ends) : 0).replace(/^"|"$/g, "").replace(/\s+/g, " ").trim();
+          const ref = kind === "so"
+            ? ((title || rest.slice(0, 300)).match(/\bSO\s*(S\d{4,})/i) || [])[1]
+            : ((title || rest).match(/^"?(EOD?-[\w-]*\w)/i) || [])[1];
+          if (!ref) return;
+          const closed = [...body.matchAll(new RegExp(f + "(VAE\\w+)" + f + "\\d{1,2}\\.\\w{3}\\.\\d{4}" + f + "Performed(?=" + f + "|\\s|$)", "gi"))].pop();
+          if (!closed || !title) { bad.push(seq); return; }
+          if (!closers.has(closed[1].toUpperCase())) return;
+          (kind === "so" ? so : eo).push({
+            seq,
+            wo: wo[1],
+            source: (kind === "so" ? "SO " : "") + ref.toUpperCase(),
+            title,
+            ...mhOf(body, f),
+            amos: +([...body.matchAll(new RegExp(f + "\\d+ / (\\d+)" + f + f + "\\d+ / \\d+(?=" + f + ")", "g"))].pop() || [0, 0])[1]
+          });
+        });
+        return { so, eo, bad };
+      }
+
+      function appendix3() {
+        const { so, eo, bad } = parseOrders($("acClears").value);
+        const source = $("acHasFinding").value === "yes" ? findings : [];
+        const done = (x) => {
+          /* NRC: finding ghi số WO nguồn trong tiêu đề, hoặc số AMOS đã link ở cột Findings */
+          const own = new RegExp("(^|\\D)" + x.wo + "(?!\\d)");
+          return {
+            ...x,
+            nrc: Math.max(x.amos, source.filter((f) => f.wo !== x.wo && own.test(f.title)).length),
+            names: performers({ code: x.wo, title: x.title, wo: x.wo })
+          };
+        };
+        return { so: so.map(done), eo: eo.map(done), bad };
+      }
+
+      /* Hai bảng đầu của Phụ lục 3 co giãn theo số WO; phần III, IV giữ nguyên như mẫu */
+      function fillAppendix3(sheet, so, eo) {
+        const total = sheet.rowCount;
+        const width = sheet.columnCount;
+        const rowOf = (label, from = 1) => {
+          for (let r = from; r <= total; r++) if (String(sheet.getCell(r, 1).value || "").trim().startsWith(label)) return r;
+          throw new Error("File mẫu không đúng: Phụ lục 3 thiếu dòng " + label + ".");
+        };
+        const head1 = rowOf("I. SO");
+        const sum1 = rowOf("TỔNG CỘNG", head1);
+        const head2 = rowOf("II. EO", sum1);
+        const sum2 = rowOf("TỔNG CỘNG", head2);
+        const first1 = head1 + 2;
+        const first2 = head2 + 2;
+        const textWidth = sheet.getColumn(3).width || 60;
+        const nameWidth = sheet.getColumn(9).width || 60;
+        const merges = (sheet.model.merges || []).slice();
+        const snap = [];
+        for (let r = 1; r <= total; r++) {
+          const cells = [];
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cells.push({ value: cell.isMerged && cell.master !== cell ? null : cell.value, style: { ...cell.style } });
+          }
+          snap.push({ cells, height: sheet.getRow(r).height, from: r });
+        }
+        merges.forEach((m) => sheet.unMergeCells(m));
+        const hours = (v) => (v === null ? "" : Math.round(v / 0.6) / 100);
+        const block = (list, proto, start, nil) => {
+          const rows = (list.length ? list : [null]).map((x) => {
+            const v = x
+              ? [+x.wo, x.source, x.title, hours(x.norm), hours(x.plan), hours(x.done), "", x.nrc, x.names.join(", "), nil, nil]
+              : ["", "", "NIL", "", "", "", "", "", "", nil, nil];
+            const lines = Math.max(Math.ceil(String(v[2]).length / textWidth), Math.ceil(String(v[8]).length / nameWidth), Math.ceil(String(v[1]).length / 18), 1);
+            return {
+              height: Math.max(20, lines * 14 + 6),
+              cells: proto.cells.map((p, c) => ({
+                value: c < v.length ? v[c] : null,
+                style: {
+                  ...p.style,
+                  ...(c >= 3 && c <= 5 ? { numFmt: "0.00" } : c === 7 ? { numFmt: "0" } : {}),
+                  alignment: { horizontal: c === 2 || c === 8 ? "left" : "center", vertical: "middle", wrapText: true }
+                }
+              }))
+            };
+          });
+          const totalRow = { ...snap[proto.sum - 1], cells: snap[proto.sum - 1].cells.slice() };
+          [["D", 4, "norm"], ["E", 5, "plan"], ["F", 6, "done"], ["H", 8, "nrc"]].forEach(([letter, col, key]) => {
+            const result = Math.round(list.reduce((n, x) => n + (key === "nrc" ? x.nrc : x[key] === null ? 0 : hours(x[key])), 0) * 100) / 100;
+            const p = totalRow.cells[col - 1];
+            totalRow.cells[col - 1] = {
+              value: list.length ? { formula: `SUM(${letter}${start}:${letter}${start + list.length - 1})`, result } : 0,
+              style: { ...p.style, numFmt: key === "nrc" ? "0" : "0.00", font: { ...p.style.font, color: { argb: "FFFF0000" } }, alignment: { horizontal: "center", vertical: "middle" } }
+            };
+          });
+          totalRow.height = Math.max(totalRow.height || 0, 16.5);
+          return [...rows, totalRow];
+        };
+        const one = block(so, { ...snap[first1 - 1], sum: sum1 }, first1, "");
+        const shift = first1 - 1 + one.length - sum1;
+        const two = block(eo, { ...snap[first2 - 1], sum: sum2 }, first2 + shift, "NIL");
+        const layout = [...snap.slice(0, first1 - 1), ...one, ...snap.slice(sum1, first2 - 1), ...two, ...snap.slice(sum2)];
+        for (let r = 1; r <= Math.max(total, layout.length); r++) {
+          const src = layout[r - 1];
+          sheet.getRow(r).height = src ? src.height : undefined;
+          /* Mẫu còn tô vàng cả dòng ở phần II: bỏ định dạng dòng, chỉ giữ định dạng từng ô */
+          sheet.getRow(r).style = {};
+          for (let c = 1; c <= width; c++) {
+            const cell = sheet.getCell(r, c);
+            cell.value = src ? src.cells[c - 1].value : null;
+            cell.style = src ? { ...src.cells[c - 1].style } : {};
+          }
+        }
+        const moved = new Map();
+        layout.forEach((row, i) => { if (row.from) moved.set(row.from, i + 1); });
+        merges.forEach((m) => {
+          if (m.match(/\d+/g).every((n) => moved.has(+n))) sheet.mergeCellsWithoutStyle(m.replace(/\d+/g, (n) => moved.get(+n)));
+        });
+        /* Dòng tổng của phần I trong mẫu chưa gộp ô như các phần còn lại */
+        const firstTotal = first1 + one.length - 1;
+        if (!sheet.getCell(firstTotal, 1).isMerged) {
+          sheet.mergeCellsWithoutStyle(`A${firstTotal}:C${firstTotal}`);
+          sheet.getCell(firstTotal, 1).alignment = { horizontal: "center", vertical: "middle" };
+        }
+        const area = sheet.pageSetup && sheet.pageSetup.printArea;
+        if (area) sheet.pageSetup.printArea = area.replace(/(\d+)$/, (n) => +n + layout.length - total);
+      }
+
       /* Số WP lấy từ cột W/P của bảng giờ công */
       function workPack() {
         const count = new Map();
@@ -4755,7 +4906,11 @@
           const sheet2 = getSheet(book, "Phu luc 2");
           const two = appendix2();
           fillAppendix2(sheet2, two.cleared, two.raised);
-          [sheet, sheet2].forEach((x) => { x.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`; });
+          const sheet3 = book.worksheets.find((w) => w.name.normalize("NFC") === "Phụ lục 3".normalize("NFC"));
+          if (!sheet3) throw new Error("File mẫu không đúng: thiếu sheet Phụ lục 3.");
+          const three = appendix3();
+          fillAppendix3(sheet3, three.so, three.eo);
+          [sheet, sheet2, sheet3].forEach((x) => { x.getCell("A2").value = `-A/C Reg: ${reg}\n-Work pack: WP: ${workPack()}\n-Thời gian thực hiện: ${period}`; });
           book.views = [{ ...(book.views && book.views[0]), activeTab: 0, firstSheet: 0 }];
           const name = reportName(reg, check, from, to).replace("AFTER CHECK REPORT", "AFTER CHECK REPORT 5 NGÀY");
           await download(book, name);
